@@ -1,0 +1,383 @@
+/* Fedora GNOME Dynamic Desktop UI — Design System Stylesheet */
+
+.dynamic-desktop-panel {
+    background-color: transparent;
+    border: none;
+    box-shadow: none;
+    font-weight: 500;
+    font-size: 12.5px;
+}
+
+.dynamic-desktop-panel .panel-button {
+    margin: 0;
+    padding: 0;
+    -natural-hpadding: 4px;
+    -minimum-hpadding: 2px;
+    border-radius: 16px;
+    background-color: transparent;
+    transition-duration: 120ms;
+}
+
+.dynamic-desktop-panel .dynamic-hub-button {
+    -natural-hpadding: 0px;
+    -minimum-hpadding: 0px;
+}
+
+.dynamic-hidden-slot {
+    padding: 0 !important;
+    margin: 0 !important;
+    min-width: 0 !important;
+    width: 0 !important;
+    border: none !important;
+    background-color: transparent !important;
+}
+
+/* ──────────────── FLOATING CAPSULES ──────────────── */
+
+.dynamic-island-capsule {
+    background-color: rgba(23, 27, 36, 0.90);
+    border: 1px solid rgba(255, 255, 255, 0.09);
+    border-radius: 20px;
+    padding: 0 10px;
+    spacing: 8px;
+}
+
+.dynamic-theme-light .dynamic-island-capsule {
+    background-color: rgba(248, 250, 252, 0.90);
+    border: 1px solid rgba(15, 23, 42, 0.12);
+    color: #0F172A;
+}
+
+.dynamic-theme-dark .dynamic-island-capsule {
+    color: #F1F5F9;
+}
+
+.dynamic-island-center-wrap {
+    background-color: transparent;
+    border: none;
+    padding: 0;
+}
+
+/* ──────────────── LEFT ISLAND: WORKSPACES ──────────────── */
+
+.dynamic-left-inner {
+    spacing: 8px;
+    padding: 0 2px;
+}
+
+.dynamic-overview-btn {
+    padding: 4px 6px;
+    border-radius: 12px;
+    color: #94A3B8;
+}
+
+.dynamic-overview-btn:hover,
+.dynamic-overview-btn:checked {
+    background-color: rgba(137, 180, 250, 0.18);
+    color: #F1F5F9;
+}
+
+.dynamic-theme-light .dynamic-overview-btn:hover,
+.dynamic-theme-light .dynamic-overview-btn:checked {
+    color: #0F172A;
+}
+
+.dynamic-ws-list {
+    spacing: 6px;
+}
+
+.dynamic-ws-item {
+    padding: 4px 5px;
+    border-radius: 12px;
+}
+
+.dynamic-ws-item:hover {
+    background-color: rgba(255, 255, 255, 0.07);
+}
+
+.dynamic-theme-light .dynamic-ws-item:hover {
+    background-color: rgba(15, 23, 42, 0.06);
+}
+
+.dynamic-ws-item-box {
+    spacing: 5px;
+}
+
+.dynamic-ws-dot {
+    width: 8px;
+    height: 8px;
+    border-radius: 4px;
+    background-color: rgba(148, 163, 184, 0.55);
+}
+
+.dynamic-ws-dot.active {
+    background-color: #89B4FA;
+}
+
+.dynamic-ws-apps {
+    spacing: 3px;
+}
+
+.dynamic-ws-app-icon {
+    icon-size: 14px;
+}
+
+/* ──────────────── CENTER ISLAND: ADAPTIVE DYNAMIC HUB ──────────────── */
+
+.dynamic-hub-capsule {
+    background-color: rgba(13, 16, 23, 0.94);
+    border: 1px solid rgba(255, 255, 255, 0.10);
+    border-radius: 20px;
+    padding: 0 14px;
+    min-height: 36px;
+    box-shadow: 0 6px 20px rgba(0, 0, 0, 0.42);
+}
+
+.dynamic-theme-light .dynamic-hub-capsule {
+    background-color: rgba(255, 255, 255, 0.94);
+    border: 1px solid rgba(15, 23, 42, 0.12);
+    color: #0F172A;
+    box-shadow: 0 6px 18px rgba(15, 23, 42, 0.14);
+}
+
+.dynamic-hub-capsule.is-compact-mode {
+    padding: 0 10px;
+}
+
+.dynamic-hub-capsule.is-expanded {
+    padding: 4px 16px;
+}
+
+.dynamic-hub-view {
+    spacing: 10px;
+}
+
+.dynamic-hub-clock {
+    font-weight: 600;
+    font-size: 12.5px;
+    color: #F1F5F9;
+}
+
+.dynamic-theme-light .dynamic-hub-clock {
+    color: #0F172A;
+}
+
+.dynamic-hub-compact-title {
+    max-width: 170px;
+    font-weight: 600;
+    font-size: 12px;
+    color: #F1F5F9;
+}
+
+.dynamic-theme-light .dynamic-hub-compact-title {
+    color: #0F172A;
+}
+
+.dynamic-hub-compact-clock {
+    font-size: 11.5px;
+    color: #94A3B8;
+    padding-left: 4px;
+}
+
+.dynamic-hud-text-col,
+.dynamic-notif-text-col,
+.dynamic-media-info-col {
+    spacing: 1px;
+    max-width: 240px;
+}
+
+.dynamic-hud-title {
+    font-weight: 600;
+    font-size: 12px;
+    color: #F1F5F9;
+}
+
+.dynamic-theme-light .dynamic-hud-title {
+    color: #0F172A;
+}
+
+.dynamic-hud-subtitle {
+    font-weight: 400;
+    font-size: 11px;
+    color: #94A3B8;
+}
+
+.dynamic-theme-light .dynamic-hud-subtitle {
+    color: #475569;
+}
+
+.dynamic-hud-value {
+    font-weight: 600;
+    font-size: 12px;
+    color: #89B4FA;
+    min-width: 34px;
+    text-align: right;
+}
+
+.dynamic-hud-bar-track,
+.dynamic-media-progress-track,
+.dynamic-progress-track {
+    background-color: rgba(148, 163, 184, 0.25);
+    border-radius: 99px;
+    height: 5px;
+}
+
+.dynamic-hud-bar-track {
+    width: 92px;
+}
+
+.dynamic-media-progress-track {
+    width: 140px;
+    height: 4px;
+    margin-top: 3px;
+}
+
+.dynamic-hud-bar-fill,
+.dynamic-media-progress-fill,
+.dynamic-progress-fill {
+    background-color: #89B4FA;
+    border-radius: 99px;
+    height: 5px;
+}
+
+.dynamic-media-progress-fill {
+    height: 4px;
+}
+
+.dynamic-notif-icon,
+.dynamic-media-art {
+    icon-size: 20px;
+    border-radius: 6px;
+}
+
+.dynamic-hub-mini-btn {
+    padding: 4px;
+    border-radius: 10px;
+    color: #F1F5F9;
+}
+
+.dynamic-hub-mini-btn:hover {
+    background-color: rgba(137, 180, 250, 0.22);
+}
+
+.dynamic-theme-light .dynamic-hub-mini-btn {
+    color: #0F172A;
+}
+
+/* ──────────────── RIGHT ISLAND: SYSTEM INDICATORS ──────────────── */
+
+.dynamic-status-chip {
+    padding: 2px 7px;
+    border-radius: 14px;
+}
+
+.dynamic-status-chip:hover {
+    background-color: rgba(255, 255, 255, 0.08);
+}
+
+.dynamic-theme-light .dynamic-status-chip:hover {
+    background-color: rgba(15, 23, 42, 0.07);
+}
+
+.dynamic-chip-box {
+    spacing: 8px;
+}
+
+.dynamic-metric-pill {
+    spacing: 4px;
+}
+
+.dynamic-icon {
+    icon-size: 16px;
+}
+
+.dynamic-icon-sm {
+    icon-size: 14px;
+}
+
+.dynamic-accent-icon {
+    color: #89B4FA;
+}
+
+.dynamic-chip-label {
+    font-size: 12px;
+    font-weight: 500;
+    font-feature-settings: "tnum";
+}
+
+.dynamic-power-chip.state-charging {
+    color: #A6E3A1;
+}
+
+.dynamic-power-chip.state-warning {
+    color: #F9E2AF;
+}
+
+.dynamic-power-chip.state-error {
+    color: #F38BA8;
+}
+
+.privacy-indicator {
+    color: #F9E2AF;
+}
+
+/* ──────────────── POPOVERS ──────────────── */
+
+.dynamic-popover-menu {
+    min-width: 260px;
+    padding: 6px;
+    background-color: #171B24;
+    border: 1px solid rgba(255, 255, 255, 0.10);
+    border-radius: 16px;
+    color: #F1F5F9;
+}
+
+.dynamic-theme-light .dynamic-popover-menu {
+    background-color: #FFFFFF;
+    border: 1px solid rgba(15, 23, 42, 0.12);
+    color: #0F172A;
+}
+
+.dynamic-popover-header {
+    font-weight: 600;
+    font-size: 13px;
+    color: #89B4FA;
+}
+
+.dynamic-popover-section-title {
+    font-weight: 600;
+    font-size: 11.5px;
+    color: #94A3B8;
+}
+
+.dynamic-popover-subitem {
+    font-size: 12px;
+    color: #94A3B8;
+}
+
+.dynamic-theme-light .dynamic-popover-subitem {
+    color: #475569;
+}
+
+.dynamic-popover-value {
+    font-size: 12px;
+    font-weight: 600;
+    color: #F1F5F9;
+}
+
+.dynamic-theme-light .dynamic-popover-value {
+    color: #0F172A;
+}
+
+.dynamic-popover-bar-box {
+    spacing: 5px;
+    padding: 4px 0;
+}
+
+.dynamic-secondary-pill {
+    font-size: 12px;
+    font-weight: 600;
+    color: #F1F5F9;
+    background-color: rgba(23, 27, 36, 0.88);
+    border: 1px solid rgba(255, 255, 255, 0.09);
+}

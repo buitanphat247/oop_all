@@ -1,0 +1,28 @@
+server:
+  port: ${SERVER_PORT:8081}
+
+spring:
+  application:
+    name: rental-mis-api
+  datasource:
+    url: ${DB_URL:jdbc:sqlserver://localhost:1433;databaseName=QuanLyNhaTroMIS;encrypt=true;trustServerCertificate=true}
+    username: ${DB_USERNAME:sa}
+    password: ${DB_PASSWORD:YourStrong!Passw0rd}
+    driver-class-name: com.microsoft.sqlserver.jdbc.SQLServerDriver
+  jpa:
+    open-in-view: false
+    hibernate:
+      ddl-auto: validate
+      naming:
+        physical-strategy: org.hibernate.boot.model.naming.PhysicalNamingStrategyStandardImpl
+    properties:
+      hibernate:
+        dialect: org.hibernate.dialect.SQLServerDialect
+        format_sql: true
+        jdbc:
+          time_zone: Asia/Ho_Chi_Minh
+
+app:
+  jwt:
+    secret: ${JWT_SECRET:NhaTroMISSuperSecretJwtSigningKey2026ForAuthentication32BytesMin!}
+    expiration-ms: ${JWT_EXPIRATION_MS:86400000}

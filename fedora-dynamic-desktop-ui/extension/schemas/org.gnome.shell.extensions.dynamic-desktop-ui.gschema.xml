@@ -1,0 +1,127 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<schemalist gettext-domain="dynamic-desktop-ui">
+  <enum id="org.gnome.shell.extensions.dynamic-desktop-ui.ThemeMode">
+    <value value="0" nick="auto"/>
+    <value value="1" nick="dark"/>
+    <value value="2" nick="light"/>
+  </enum>
+
+  <enum id="org.gnome.shell.extensions.dynamic-desktop-ui.PanelPosition">
+    <value value="0" nick="top"/>
+    <value value="1" nick="bottom"/>
+  </enum>
+
+  <enum id="org.gnome.shell.extensions.dynamic-desktop-ui.FullscreenBehavior">
+    <value value="0" nick="auto-hide"/>
+    <value value="1" nick="keep-visible"/>
+  </enum>
+
+  <schema id="org.gnome.shell.extensions.dynamic-desktop-ui" path="/org/gnome/shell/extensions/dynamic-desktop-ui/">
+    <key name="enable-dynamic-hub" type="b">
+      <default>true</default>
+      <summary>Enable Adaptive Dynamic Hub</summary>
+    </key>
+    <key name="compact-mode" type="b">
+      <default>false</default>
+      <summary>Enable compact capsule mode</summary>
+    </key>
+    <key name="panel-position" enum="org.gnome.shell.extensions.dynamic-desktop-ui.PanelPosition">
+      <default>'top'</default>
+      <summary>Floating panel edge position</summary>
+    </key>
+    <key name="panel-height" type="i">
+      <range min="28" max="48"/>
+      <default>36</default>
+      <summary>Panel capsule height in logical pixels</summary>
+    </key>
+    <key name="top-margin" type="i">
+      <range min="0" max="20"/>
+      <default>7</default>
+      <summary>Vertical edge margin in logical pixels</summary>
+    </key>
+    <key name="horizontal-margin" type="i">
+      <range min="0" max="32"/>
+      <default>12</default>
+      <summary>Horizontal screen edge margin in logical pixels</summary>
+    </key>
+    <key name="island-spacing" type="i">
+      <range min="4" max="24"/>
+      <default>10</default>
+      <summary>Spacing between indicators inside islands</summary>
+    </key>
+    <key name="border-radius" type="i">
+      <range min="8" max="28"/>
+      <default>20</default>
+      <summary>Capsule border radius</summary>
+    </key>
+    <key name="panel-opacity" type="i">
+      <range min="35" max="100"/>
+      <default>90</default>
+      <summary>Capsule background opacity percentage</summary>
+    </key>
+    <key name="accent-color" type="s">
+      <default>'#89B4FA'</default>
+      <summary>Accent hex color</summary>
+    </key>
+    <key name="theme-mode" enum="org.gnome.shell.extensions.dynamic-desktop-ui.ThemeMode">
+      <default>'auto'</default>
+      <summary>Color theme mode</summary>
+    </key>
+    <key name="enable-blur" type="b">
+      <default>true</default>
+      <summary>Enable frosted translucent surface styling</summary>
+    </key>
+    <key name="animation-speed" type="d">
+      <range min="0.5" max="2.0"/>
+      <default>1.0</default>
+      <summary>Animation duration multiplier</summary>
+    </key>
+    <key name="respect-reduced-motion" type="b">
+      <default>true</default>
+      <summary>Respect GNOME reduced-motion preference</summary>
+    </key>
+    <key name="notification-duration" type="i">
+      <range min="2000" max="15000"/>
+      <default>4500</default>
+      <summary>Dynamic Hub notification display duration (ms)</summary>
+    </key>
+    <key name="fullscreen-behavior" enum="org.gnome.shell.extensions.dynamic-desktop-ui.FullscreenBehavior">
+      <default>'auto-hide'</default>
+      <summary>Behavior when active window is fullscreen</summary>
+    </key>
+    <key name="multi-monitor" type="b">
+      <default>false</default>
+      <summary>Show floating islands on secondary monitors</summary>
+    </key>
+    <key name="show-workspace-app-icons" type="b">
+      <default>true</default>
+      <summary>Show running app icons in workspace island</summary>
+    </key>
+    <key name="intercept-osd" type="b">
+      <default>true</default>
+      <summary>Route volume and brightness OSD into Dynamic Hub</summary>
+    </key>
+    <key name="intercept-notifications" type="b">
+      <default>true</default>
+      <summary>Route notification banners into Dynamic Hub</summary>
+    </key>
+    <key name="metrics-interval-ms" type="i">
+      <range min="1000" max="10000"/>
+      <default>2000</default>
+      <summary>System metrics refresh interval in milliseconds</summary>
+    </key>
+
+    <key name="show-cpu" type="b"><default>true</default><summary>Show CPU usage</summary></key>
+    <key name="show-ram" type="b"><default>true</default><summary>Show RAM usage</summary></key>
+    <key name="show-load" type="b"><default>false</default><summary>Show system load average</summary></key>
+    <key name="show-temp" type="b"><default>true</default><summary>Show CPU temperature</summary></key>
+    <key name="show-net" type="b"><default>true</default><summary>Show network upload/download speed</summary></key>
+    <key name="show-wifi" type="b"><default>true</default><summary>Show Wi-Fi status</summary></key>
+    <key name="show-bluetooth" type="b"><default>true</default><summary>Show Bluetooth status</summary></key>
+    <key name="show-vpn" type="b"><default>true</default><summary>Show VPN status</summary></key>
+    <key name="show-volume" type="b"><default>true</default><summary>Show Volume status</summary></key>
+    <key name="show-mic" type="b"><default>true</default><summary>Show Microphone status</summary></key>
+    <key name="show-input-method" type="b"><default>true</default><summary>Show Input Method status</summary></key>
+    <key name="show-battery" type="b"><default>true</default><summary>Show Battery and charging status</summary></key>
+  </schema>
+</schemalist>

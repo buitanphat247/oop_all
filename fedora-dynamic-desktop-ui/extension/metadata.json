@@ -1,0 +1,15 @@
+{
+  "uuid": "dynamic-desktop-ui@buitanphat.dev",
+  "name": "Fedora Dynamic Desktop UI",
+  "description": "Floating three-island top bar with Adaptive Dynamic Hub, MPRIS media controller, unified system telemetry, and GTK4/Libadwaita preferences for GNOME Shell 49-51.",
+  "shell-version": [
+    "49",
+    "50",
+    "51"
+  ],
+  "settings-schema": "org.gnome.shell.extensions.dynamic-desktop-ui",
+  "gettext-domain": "dynamic-desktop-ui",
+  "version": 1,
+  "version-name": "1.0.0",
+  "url": "https://github.com/buitanphat/fedora-dynamic-desktop-ui"
+}

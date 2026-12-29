@@ -1,0 +1,117 @@
+CoverflowAltTab@palatis.blogspot.com
+  Name: Coverflow Alt-Tab
+  Description: Replacement of Alt-Tab, iterates through windows in a cover-flow manner.
+  Path: /home/buitanphat/.local/share/gnome-shell/extensions/CoverflowAltTab@palatis.blogspot.com
+  URL: https://github.com/dsheeler/CoverflowAltTab
+  Version: 93
+  Enabled: No
+  State: INITIALIZED
+
+Vitals@CoreCoding.com
+  Name: Vitals
+  Description: A glimpse into your computer's temperature, voltage, fan speed, memory usage, processor load, system resources, network speed and storage stats. This is a one stop shop to monitor all of your vital sensors. Uses asynchronous polling to provide a smooth user experience. Feature requests or bugs? Please use GitHub.
+  Path: /home/buitanphat/.local/share/gnome-shell/extensions/Vitals@CoreCoding.com
+  URL: https://github.com/corecoding/Vitals
+  Version: 86
+  Enabled: Yes
+  State: ACTIVE
+
+dhruva@narkagni
+  Name: Dhruva
+  Description: A clean and customizable dock for GNOME Shell.
+
+Features:
+• Hover zoom with six motion styles
+• Panel mode that brings the top bar into the dock
+• Window previews with peek
+• App folders with emoji or custom icons
+• Click and minimize animations
+• Blur, themes, running indicators and notification badges
+• Auto-hide that stays out of the way of games and fullscreen apps
+• Music Pill with synced lyrics
+• Clock, Recycle Bin, folder and drive modules
+• Any screen edge, any monitor
+
+The Music Pill fetches lyrics from lrclib.net.
+  Path: /home/buitanphat/.local/share/gnome-shell/extensions/dhruva@narkagni
+  URL: https://github.com/narkagni/dhruva
+  Version: 5.2.2 (40)
+  Enabled: Yes
+  State: ACTIVE
+
+kimpanel@kde.org
+  Name: Input Method Panel
+  Description: Input Method Panel using KDE's kimpanel protocol for Gnome-Shell
+  Path: /home/buitanphat/.local/share/gnome-shell/extensions/kimpanel@kde.org
+  URL: https://github.com/wengxt/gnome-shell-extension-kimpanel
+  Version: 94
+  Enabled: Yes
+  State: ACTIVE
+
+apps-menu@gnome-shell-extensions.gcampax.github.com
+  Name: Apps Menu
+  Description: Add a category-based menu for apps.
+This extension is part of Classic Mode and is officially supported by GNOME. Please do not report bugs using the form below, use GNOME's GitLab instance instead.
+  Path: /usr/share/gnome-shell/extensions/apps-menu@gnome-shell-extensions.gcampax.github.com
+  URL: https://gitlab.gnome.org/GNOME/gnome-shell-extensions
+  Version: 51.0
+  Enabled: No
+  State: INITIALIZED
+
+background-logo@fedorahosted.org
+  Name: Background Logo
+  Description: Overlay a tasteful logo on the background to enhance the user experience
+  Path: /usr/share/gnome-shell/extensions/background-logo@fedorahosted.org
+  URL: https://forge.fedoraproject.org/workstation/background-logo-extension
+  Version: 51.alpha
+  Enabled: Yes
+  State: ACTIVE
+
+launch-new-instance@gnome-shell-extensions.gcampax.github.com
+  Name: Launch New Instance
+  Description: Always launch a new instance when clicking in the dash or the application view.
+This extension is part of Classic Mode and is officially supported by GNOME. Please do not report bugs using the form below, use GNOME's GitLab instance instead.
+  Path: /usr/share/gnome-shell/extensions/launch-new-instance@gnome-shell-extensions.gcampax.github.com
+  URL: https://gitlab.gnome.org/GNOME/gnome-shell-extensions
+  Version: 51.0
+  Enabled: No
+  State: INITIALIZED
+
+places-menu@gnome-shell-extensions.gcampax.github.com
+  Name: Places Status Indicator
+  Description: Add a menu for quickly navigating places in the system.
+This extension is part of Classic Mode and is officially supported by GNOME. Please do not report bugs using the form below, use GNOME's GitLab instance instead.
+  Path: /usr/share/gnome-shell/extensions/places-menu@gnome-shell-extensions.gcampax.github.com
+  URL: https://gitlab.gnome.org/GNOME/gnome-shell-extensions
+  Version: 51.0
+  Enabled: No
+  State: INITIALIZED
+
+window-list@gnome-shell-extensions.gcampax.github.com
+  Name: Window List
+  Description: Display a window list at the bottom of the screen.
+This extension is part of Classic Mode and is officially supported by GNOME. Please do not report bugs using the form below, use GNOME's GitLab instance instead.
+  Path: /usr/share/gnome-shell/extensions/window-list@gnome-shell-extensions.gcampax.github.com
+  URL: https://gitlab.gnome.org/GNOME/gnome-shell-extensions
+  Version: 51.0
+  Enabled: No
+  State: INITIALIZED
+
+dash-to-dock@micxgx.gmail.com
+  Name: Dash to Dock
+  Description: A dock for the Gnome Shell. This extension moves the dash out of the overview transforming it in a dock for an easier launching of applications and a faster switching between windows and desktops. Side and bottom placement options are available.
+  Path: /usr/share/gnome-shell/extensions/dash-to-dock@micxgx.gmail.com
+  URL: https://micheleg.github.io/dash-to-dock/
+  Original author: micxgx@gmail.com
+  Version: 110
+  Enabled: No
+  State: INITIALIZED
+
+just-perfection-desktop@just-perfection
+  Name: Just Perfection
+  Description: Tweak Tool to Customize GNOME Shell, Change the Behavior and Disable UI Elements
+  Path: /usr/share/gnome-shell/extensions/just-perfection-desktop@just-perfection
+  URL: https://gitlab.gnome.org/jrahmatzadeh/just-perfection
+  Version: 38
+  Enabled: No
+  State: INITIALIZED

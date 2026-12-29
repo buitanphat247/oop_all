@@ -1,0 +1,21 @@
+# Build outputs
+target/
+bin/
+obj/
+*.class
+*.jar
+!**/gradle-wrapper.jar
+
+# IDE & OS
+.idea/
+.vscode/
+.vs/
+*.iml
+*.user
+*.suo
+.DS_Store
+Thumbs.db
+
+# Runtime working files & logs
+*_demo_working.json
+*.log
