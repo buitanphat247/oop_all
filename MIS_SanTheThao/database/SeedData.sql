@@ -191,14 +191,14 @@ SET IDENTITY_INSERT CumSan OFF;
 SET IDENTITY_INSERT SanTheThao ON;
 INSERT INTO SanTheThao (MaSan, MaCum, MaSoSan, LoaiSan, GiaCoBan, TrangThai, MoTa) VALUES
 (6, 1, 'CL-04', 'CauLong', 100000, 'SanSang', N'Sân CauLong đạt chuẩn cụm #01'),
-(7, 1, 'PB-01', 'Pickleball', 180000, 'SanSang', N'Sân Pickleball đạt chuẩn cụm #01'),
+(7, 1, 'PB-04', 'Pickleball', 180000, 'SanSang', N'Sân Pickleball đạt chuẩn cụm #01'),
 (8, 1, 'PB-02', 'Pickleball', 150000, 'SanSang', N'Sân Pickleball đạt chuẩn cụm #01'),
 (9, 1, 'PB-03', 'Pickleball', 180000, 'SanSang', N'Sân Pickleball đạt chuẩn cụm #01'),
 (10, 2, 'CL-04', 'CauLong', 85000, 'SanSang', N'Sân CauLong đạt chuẩn cụm #02'),
-(11, 2, 'CL-04', 'CauLong', 90000, 'SanSang', N'Sân CauLong đạt chuẩn cụm #02'),
+(11, 2, 'CL-05', 'CauLong', 90000, 'SanSang', N'Sân CauLong đạt chuẩn cụm #02'),
 (12, 2, 'PB-01', 'Pickleball', 180000, 'SanSang', N'Sân Pickleball đạt chuẩn cụm #02'),
 (13, 2, 'PB-03', 'Pickleball', 160000, 'SanSang', N'Sân Pickleball đạt chuẩn cụm #02'),
-(14, 2, 'PB-03', 'Pickleball', 180000, 'SanSang', N'Sân Pickleball đạt chuẩn cụm #02'),
+(14, 2, 'PB-04', 'Pickleball', 180000, 'SanSang', N'Sân Pickleball đạt chuẩn cụm #02'),
 (15, 3, 'CL-01', 'CauLong', 90000, 'SanSang', N'Sân CauLong đạt chuẩn cụm #03'),
 (16, 3, 'CL-02', 'CauLong', 110000, 'SanSang', N'Sân CauLong đạt chuẩn cụm #03'),
 (17, 3, 'CL-03', 'CauLong', 100000, 'BaoTri', N'Sân CauLong đạt chuẩn cụm #03'),

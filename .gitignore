@@ -2,8 +2,12 @@
 target/
 bin/
 obj/
+publish-win64/
 *.class
 *.jar
+*.exe
+*.dll
+*.pdb
 !**/gradle-wrapper.jar
 
 # IDE & OS
