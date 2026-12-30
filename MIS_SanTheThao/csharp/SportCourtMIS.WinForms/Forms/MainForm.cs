@@ -76,9 +76,9 @@ public sealed class MainForm : Form
         var brand = new Panel { Dock = DockStyle.Top, Height = 78, Padding = new Padding(14, 12, 10, 8), Tag = "KEEP_COLOR" };
         brand.Controls.Add(new Label
         {
-            Text = "Cụm Sân Thể Thao & Dụng Cụ",
-            ForeColor = Color.FromArgb(148, 163, 184),
-            Font = new Font("Segoe UI", 8.5f),
+            Text = "Khang (25110227) · Thành (25110335)",
+            ForeColor = Color.FromArgb(153, 246, 228),
+            Font = new Font("Segoe UI", 8.3f),
             Dock = DockStyle.Bottom,
             Height = 20,
             Tag = "KEEP_COLOR"
