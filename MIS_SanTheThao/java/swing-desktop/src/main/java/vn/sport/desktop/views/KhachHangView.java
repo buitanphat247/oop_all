@@ -46,13 +46,15 @@ public class KhachHangView extends JPanel implements NavigationController.Refres
             JButton btnAdd = ThemeManager.primaryButton("+ Thêm khách");
             JButton btnEdit = ThemeManager.secondaryButton("Sửa hồ sơ");
             JButton btnDel = ThemeManager.dangerButton("Xóa");
-            btnAdd.addActionListener(e -> { if (EntityDialogs.showKhachHangDialog(this, service, null)) refreshData(); });
-            btnEdit.addActionListener(e -> {
-                KhachHang sel = tbl.getSelectedItem();
+            Runnable onEdit = () -> {
+                KhachHang sel = tbl.requireSelected("khách hàng");
                 if (sel != null && EntityDialogs.showKhachHangDialog(this, service, sel)) refreshData();
-            });
+            };
+            btnAdd.addActionListener(e -> { if (EntityDialogs.showKhachHangDialog(this, service, null)) refreshData(); });
+            btnEdit.addActionListener(e -> onEdit.run());
+            tbl.setOnDoubleClick(onEdit);
             btnDel.addActionListener(e -> {
-                KhachHang sel = tbl.getSelectedItem();
+                KhachHang sel = tbl.requireSelected("khách hàng");
                 if (sel != null && JOptionPane.showConfirmDialog(this, "Xóa khách hàng " + sel.hoTen + "?", "Xác nhận", JOptionPane.YES_NO_OPTION) == JOptionPane.YES_OPTION) {
                     NavigationController.runAsync(this, statusLabel, () -> { service.deleteKhachHang(sel.maKhachHang); return null; }, v -> refreshData());
                 }

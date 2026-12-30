@@ -114,7 +114,7 @@ public class DatSanHubView extends JPanel implements NavigationController.Refres
         JPanel panel = new JPanel(new BorderLayout(0, 8));
         panel.setOpaque(false);
 
-        JPanel searchBar = new JPanel(new FlowLayout(FlowLayout.LEFT, 6, 4));
+        JPanel searchBar = new JPanel(new vn.sport.desktop.components.WrapLayout(FlowLayout.LEFT, 6, 4));
         searchBar.add(new JLabel("Cụm:")); searchBar.add(cboCum);
         searchBar.add(new JLabel("Loại:")); searchBar.add(cboLoai);
         searchBar.add(new JLabel("Ngày:")); searchBar.add(txtNgay);
@@ -124,7 +124,7 @@ public class DatSanHubView extends JPanel implements NavigationController.Refres
         btnSearch.addActionListener(e -> findAvailable());
         searchBar.add(btnSearch);
 
-        JPanel createBar = new JPanel(new FlowLayout(FlowLayout.LEFT, 6, 4));
+        JPanel createBar = new JPanel(new vn.sport.desktop.components.WrapLayout(FlowLayout.LEFT, 6, 4));
         createBar.add(new JLabel("Khách:")); createBar.add(cboKhach);
         createBar.add(new JLabel("Cọc:")); createBar.add(txtCoc);
         createBar.add(new JLabel("Dụng cụ:")); createBar.add(cboDungCuKem);
@@ -143,7 +143,7 @@ public class DatSanHubView extends JPanel implements NavigationController.Refres
     private JPanel buildScheduleTab() {
         JPanel p = new JPanel(new BorderLayout());
         p.setOpaque(false);
-        JPanel bar = new JPanel(new FlowLayout(FlowLayout.LEFT, 8, 4));
+        JPanel bar = new JPanel(new vn.sport.desktop.components.WrapLayout(FlowLayout.LEFT, 8, 4));
         bar.add(new JLabel("Ngày lịch sân (YYYY-MM-DD):"));
         bar.add(txtScheduleDate);
         JButton btnLoad = ThemeManager.primaryButton("Xem lịch ngày");

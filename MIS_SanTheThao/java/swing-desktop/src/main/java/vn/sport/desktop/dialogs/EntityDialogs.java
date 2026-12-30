@@ -20,8 +20,18 @@ public final class EntityDialogs {
 
     private static boolean showFormDialog(Component parent, String title, JPanel form, Runnable onSave) {
         JDialog dlg = new JDialog(SwingUtilities.getWindowAncestor(parent), title, Dialog.ModalityType.APPLICATION_MODAL);
-        dlg.setLayout(new BorderLayout(0, 12));
+        dlg.setLayout(new BorderLayout(0, 8));
         form.setBorder(BorderFactory.createEmptyBorder(14, 18, 8, 18));
+
+        JLabel lblError = new JLabel();
+        lblError.setOpaque(true);
+        lblError.setBackground(new Color(0xFE, 0xF2, 0xF2));
+        lblError.setForeground(new Color(0xDC, 0x26, 0x26));
+        lblError.setFont(new Font("SansSerif", Font.BOLD, 12));
+        lblError.setBorder(BorderFactory.createCompoundBorder(
+                BorderFactory.createLineBorder(new Color(0xFE, 0xCA, 0xCA), 1, true),
+                BorderFactory.createEmptyBorder(8, 12, 8, 12)));
+        lblError.setVisible(false);
 
         final boolean[] saved = {false};
         JPanel footer = new JPanel(new FlowLayout(FlowLayout.RIGHT, 8, 8));
@@ -29,21 +39,32 @@ public final class EntityDialogs {
         JButton btnSave = ThemeManager.primaryButton("Lưu dữ liệu");
         btnCancel.addActionListener(e -> dlg.dispose());
         btnSave.addActionListener(e -> {
+            lblError.setVisible(false);
             try {
                 onSave.run();
                 saved[0] = true;
                 dlg.dispose();
             } catch (Exception ex) {
-                JOptionPane.showMessageDialog(dlg, ex.getMessage(), "Dữ liệu chưa hợp lệ", JOptionPane.WARNING_MESSAGE);
+                String msg = (ex.getMessage() == null || ex.getMessage().isBlank()) ? "Vui lòng kiểm tra lại thông tin đã nhập." : ex.getMessage();
+                lblError.setText("<html>" + msg + "</html>");
+                lblError.setVisible(true);
+                dlg.pack();
+                dlg.setMinimumSize(new Dimension(480, Math.min(620, dlg.getPreferredSize().height + 24)));
             }
         });
         footer.add(btnCancel);
         footer.add(btnSave);
+        dlg.getRootPane().setDefaultButton(btnSave);
+
+        JPanel southBox = new JPanel(new BorderLayout(0, 4));
+        southBox.setBorder(BorderFactory.createEmptyBorder(0, 14, 4, 14));
+        southBox.add(lblError, BorderLayout.NORTH);
+        southBox.add(footer, BorderLayout.SOUTH);
 
         dlg.add(new JScrollPane(form), BorderLayout.CENTER);
-        dlg.add(footer, BorderLayout.SOUTH);
+        dlg.add(southBox, BorderLayout.SOUTH);
         dlg.pack();
-        dlg.setMinimumSize(new Dimension(460, Math.min(540, dlg.getPreferredSize().height + 30)));
+        dlg.setMinimumSize(new Dimension(480, Math.min(560, dlg.getPreferredSize().height + 30)));
         dlg.setLocationRelativeTo(parent);
         dlg.setVisible(true);
         return saved[0];
@@ -200,6 +221,9 @@ public final class EntityDialogs {
             if (item.gioBatDau.length() == 5) item.gioBatDau += ":00";
             item.gioKetThuc = ValidatorUtils.parseTime(txtKt.getText(), "giờ kết thúc").toString();
             if (item.gioKetThuc.length() == 5) item.gioKetThuc += ":00";
+            if (item.gioBatDau.compareTo(item.gioKetThuc) >= 0) {
+                throw new IllegalArgumentException("Giờ bắt đầu phải nhỏ hơn giờ kết thúc.");
+            }
             item.donGiaGio = ValidatorUtils.parseNonNegativeMoney(txtGia.getText(), "Đơn giá");
             item.trangThai = chkActive.isSelected();
             svc.saveKhungGio(item);
@@ -235,8 +259,11 @@ public final class EntityDialogs {
             item.maCum = cum.maCum;
             item.tenDungCu = ValidatorUtils.requireText(txtTen.getText(), "tên dụng cụ");
             item.loaiDungCu = (String) cboLoai.getSelectedItem();
-            item.soLuongTong = ValidatorUtils.parseInt(txtTong.getText(), "Số lượng tổng", 0);
+            item.soLuongTong = ValidatorUtils.parseInt(txtTong.getText(), "Số lượng tổng", 1);
             item.soLuongKhaDung = ValidatorUtils.parseInt(txtKha.getText(), "Số lượng khả dụng", 0);
+            if (item.soLuongKhaDung > item.soLuongTong) {
+                throw new IllegalArgumentException("Số lượng khả dụng không được lớn hơn tổng số lượng.");
+            }
             item.donGiaThue = ValidatorUtils.parseNonNegativeMoney(txtThue.getText(), "Đơn giá thuê");
             item.giaBoiThuong = ValidatorUtils.parseNonNegativeMoney(txtBt.getText(), "Giá bồi thường");
             item.trangThai = chkActive.isSelected();
@@ -400,6 +427,9 @@ public final class EntityDialogs {
             if ("KhachHang".equals(tb.doiTuong) && cboKh.getSelectedItem() instanceof KhachHang k) tb.maKhachHang = k.maKhachHang;
             tb.ngayBatDau = ValidatorUtils.parseDate(txtBd.getText(), "Ngày bắt đầu").toString();
             tb.ngayKetThuc = ValidatorUtils.parseDate(txtKt.getText(), "Ngày kết thúc").toString();
+            if (tb.ngayKetThuc.compareTo(tb.ngayBatDau) < 0) {
+                throw new IllegalArgumentException("Ngày kết thúc không được trước ngày bắt đầu.");
+            }
             svc.createThongBao(tb);
         });
     }

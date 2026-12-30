@@ -7,9 +7,11 @@ import vn.sport.desktop.views.LoginFrame;
 import vn.sport.desktop.views.MainFrame;
 
 import javax.swing.*;
+import java.util.concurrent.CompletableFuture;
 
 /**
- * Entry point của ứng dụng Java Swing Desktop — MIS Quản lý Cụm Sân Thể thao & Cho thuê Dụng cụ.
+ * Entry point của ứng dụng Java Swing Desktop — MIS Quản lý Cụm Sân Thể thao &amp; Cho thuê Dụng cụ.
+ * Chủ động nạp sẵn dữ liệu vào RAM ngay khi khởi động để đăng nhập và chuyển trang tức thì.
  */
 public final class SportCourtSwingApp {
     private SportCourtSwingApp() {}
@@ -19,10 +21,12 @@ public final class SportCourtSwingApp {
             if ("--api".equalsIgnoreCase(arg)) AppConfig.get().setRunMode(AppConfig.RunMode.API);
             if ("--demo".equalsIgnoreCase(arg)) AppConfig.get().setRunMode(AppConfig.RunMode.DEMO);
         }
+        CompletableFuture<SportBusinessService> preloadFuture = CompletableFuture.supplyAsync(SportBusinessService::new);
+
         SwingUtilities.invokeLater(() -> {
             configureAutoHiDpi();
-            ThemeManager.applyTheme(AppConfig.get().isDarkMode());
-            SportBusinessService service = new SportBusinessService();
+            ThemeManager.applyTheme(false);
+            SportBusinessService service = preloadFuture.join();
             showLogin(service);
         });
     }

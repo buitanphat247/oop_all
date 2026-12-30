@@ -22,7 +22,7 @@ public final class AppConfig {
     private RunMode runMode = RunMode.DEMO;
     private String apiBaseUrl = "http://localhost:8080";
     private boolean darkMode = false;
-    private int pageSize = 25;
+    private int pageSize = 100;
 
     private AppConfig() {}
 

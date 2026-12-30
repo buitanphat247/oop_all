@@ -96,13 +96,15 @@ public class CumSanSanView extends JPanel implements NavigationController.Refres
             JButton addC = ThemeManager.primaryButton("+ Thêm cụm");
             JButton editC = ThemeManager.secondaryButton("Sửa cụm");
             JButton delC = ThemeManager.dangerButton("Xóa cụm");
-            addC.addActionListener(e -> { if (EntityDialogs.showCumSanDialog(this, service, null, currentManagers)) refreshData(); });
-            editC.addActionListener(e -> {
-                CumSan sel = tblCum.getSelectedItem();
+            Runnable onEditCum = () -> {
+                CumSan sel = tblCum.requireSelected("cụm sân");
                 if (sel != null && EntityDialogs.showCumSanDialog(this, service, sel, currentManagers)) refreshData();
-            });
+            };
+            addC.addActionListener(e -> { if (EntityDialogs.showCumSanDialog(this, service, null, currentManagers)) refreshData(); });
+            editC.addActionListener(e -> onEditCum.run());
+            tblCum.setOnDoubleClick(onEditCum);
             delC.addActionListener(e -> {
-                CumSan sel = tblCum.getSelectedItem();
+                CumSan sel = tblCum.requireSelected("cụm sân");
                 if (sel != null && JOptionPane.showConfirmDialog(this, "Xóa cụm sân " + sel.tenCum + "?", "Xác nhận", JOptionPane.YES_NO_OPTION) == JOptionPane.YES_OPTION) {
                     NavigationController.runAsync(this, statusLabel, () -> { service.deleteCumSan(sel.maCum); return null; }, v -> refreshData());
                 }
@@ -112,14 +114,18 @@ public class CumSanSanView extends JPanel implements NavigationController.Refres
             JButton addG = ThemeManager.primaryButton("+ Thêm khung giá");
             JButton editG = ThemeManager.secondaryButton("Sửa khung giá");
             JButton delG = ThemeManager.dangerButton("Xóa");
-            addG.addActionListener(e -> { if (EntityDialogs.showKhungGioDialog(this, service, null, currentClusters)) refreshData(); });
-            editG.addActionListener(e -> {
-                KhungGioGia sel = tblGia.getSelectedItem();
+            Runnable onEditGia = () -> {
+                KhungGioGia sel = tblGia.requireSelected("khung giờ giá");
                 if (sel != null && EntityDialogs.showKhungGioDialog(this, service, sel, currentClusters)) refreshData();
-            });
+            };
+            addG.addActionListener(e -> { if (EntityDialogs.showKhungGioDialog(this, service, null, currentClusters)) refreshData(); });
+            editG.addActionListener(e -> onEditGia.run());
+            tblGia.setOnDoubleClick(onEditGia);
             delG.addActionListener(e -> {
-                KhungGioGia sel = tblGia.getSelectedItem();
-                if (sel != null) NavigationController.runAsync(this, statusLabel, () -> { service.deleteKhungGio(sel.maKhungGio); return null; }, v -> refreshData());
+                KhungGioGia sel = tblGia.requireSelected("khung giờ giá");
+                if (sel != null && JOptionPane.showConfirmDialog(this, "Xóa khung giờ " + sel.tenKhungGio + "?", "Xác nhận", JOptionPane.YES_NO_OPTION) == JOptionPane.YES_OPTION) {
+                    NavigationController.runAsync(this, statusLabel, () -> { service.deleteKhungGio(sel.maKhungGio); return null; }, v -> refreshData());
+                }
             });
             tblGia.getToolbar().add(addG); tblGia.getToolbar().add(editG); tblGia.getToolbar().add(delG);
         }
@@ -128,13 +134,15 @@ public class CumSanSanView extends JPanel implements NavigationController.Refres
             JButton addS = ThemeManager.primaryButton("+ Thêm sân");
             JButton editS = ThemeManager.secondaryButton("Sửa / Đổi trạng thái");
             JButton delS = ThemeManager.dangerButton("Xóa sân");
-            addS.addActionListener(e -> { if (EntityDialogs.showSanDialog(this, service, null, currentClusters)) refreshData(); });
-            editS.addActionListener(e -> {
-                SanTheThao sel = tblSan.getSelectedItem();
+            Runnable onEditSan = () -> {
+                SanTheThao sel = tblSan.requireSelected("sân thể thao");
                 if (sel != null && EntityDialogs.showSanDialog(this, service, sel, currentClusters)) refreshData();
-            });
+            };
+            addS.addActionListener(e -> { if (EntityDialogs.showSanDialog(this, service, null, currentClusters)) refreshData(); });
+            editS.addActionListener(e -> onEditSan.run());
+            tblSan.setOnDoubleClick(onEditSan);
             delS.addActionListener(e -> {
-                SanTheThao sel = tblSan.getSelectedItem();
+                SanTheThao sel = tblSan.requireSelected("sân thể thao");
                 if (sel != null && JOptionPane.showConfirmDialog(this, "Xóa sân " + sel.maSoSan + "?", "Xác nhận", JOptionPane.YES_NO_OPTION) == JOptionPane.YES_OPTION) {
                     NavigationController.runAsync(this, statusLabel, () -> { service.deleteSan(sel.maSan); return null; }, v -> refreshData());
                 }

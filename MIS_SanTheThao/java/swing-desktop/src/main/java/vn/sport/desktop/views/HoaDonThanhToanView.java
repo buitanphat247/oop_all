@@ -55,6 +55,7 @@ public class HoaDonThanhToanView extends JPanel implements NavigationController.
 
         JButton btnDetail = ThemeManager.secondaryButton("Xem chi tiết hóa đơn");
         btnDetail.addActionListener(e -> openDetail());
+        tblHoaDon.setOnDoubleClick(this::openDetail);
         tblHoaDon.getToolbar().add(btnDetail);
 
         if (service.getSession().isStaff()) {

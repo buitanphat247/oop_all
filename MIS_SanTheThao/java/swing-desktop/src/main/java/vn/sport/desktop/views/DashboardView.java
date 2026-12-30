@@ -33,7 +33,7 @@ public class DashboardView extends JPanel implements NavigationController.Refres
     private final KpiCardPanel kpiCongNo = new KpiCardPanel("Tổng công nợ", ThemeManager.STATUS_ERROR);
     private final KpiCardPanel kpiTyLe = new KpiCardPanel("Tỷ lệ sử dụng sân", ThemeManager.ACCENT);
 
-    private final JPanel chartsGrid = new JPanel(new GridLayout(2, 3, 12, 12));
+    private final JPanel chartsGrid = new JPanel(new GridLayout(2, 2, 12, 12));
 
     public DashboardView(SportBusinessService service, JLabel statusLabel) {
         this.service = service;
@@ -49,7 +49,7 @@ public class DashboardView extends JPanel implements NavigationController.Refres
 
         chartsGrid.setOpaque(false);
         add(kpiGrid, BorderLayout.NORTH);
-        add(new JScrollPane(chartsGrid), BorderLayout.CENTER);
+        add(chartsGrid, BorderLayout.CENTER);
     }
 
     @Override
@@ -95,8 +95,7 @@ public class DashboardView extends JPanel implements NavigationController.Refres
             chartsGrid.add(SportChartFactory.createRevenueBarChart(2026, rev12));
             chartsGrid.add(SportChartFactory.createUtilizationPieChart(s.sanTrongHomNay, s.sanDangSuDung, s.sanBaoTri));
             chartsGrid.add(SportChartFactory.createBookingsLineChart(bookTrend));
-            chartsGrid.add(SportChartFactory.createCourtTypePieChart(revType));
-            chartsGrid.add(SportChartFactory.createTopEquipmentBarChart(topEquip));
+            chartsGrid.add(topEquip.isEmpty() ? SportChartFactory.createCourtTypePieChart(revType) : SportChartFactory.createTopEquipmentBarChart(topEquip));
             chartsGrid.revalidate();
             chartsGrid.repaint();
         });

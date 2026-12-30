@@ -25,6 +25,7 @@ public class MainFrame extends JFrame {
     private final JPanel navList = new JPanel();
     private final Map<String, JButton> navButtons = new LinkedHashMap<>();
     private final Map<String, JPanel> views = new LinkedHashMap<>();
+    private final java.util.Set<String> preloadedViews = new java.util.HashSet<>();
     private String activeKey = "dashboard";
 
     public MainFrame(SportBusinessService service, Runnable onLogout) {
@@ -38,6 +39,7 @@ public class MainFrame extends JFrame {
         setLocationRelativeTo(null);
         buildLayout(s);
         activateView("dashboard");
+        preloadOtherViewsInRam();
     }
 
     private void buildLayout(AuthSession s) {
@@ -71,17 +73,33 @@ public class MainFrame extends JFrame {
         sidebar.add(new JScrollPane(navList), BorderLayout.CENTER);
         sidebar.add(userCard, BorderLayout.SOUTH);
 
-        // Header phía trên
+        // Header phía trên (có nút đóng/mở Sidebar)
         JPanel header = new JPanel(new BorderLayout(12, 0));
         header.setBorder(BorderFactory.createEmptyBorder(10, 16, 10, 16));
         lblBreadcrumb.setFont(ThemeManager.FONT_TITLE);
+
+        JButton btnToggleSidebar = ThemeManager.secondaryButton("☰");
+        btnToggleSidebar.setToolTipText("Đóng / mở thanh điều hướng");
+        btnToggleSidebar.setFont(new Font("SansSerif", Font.BOLD, 14));
+        btnToggleSidebar.addActionListener(e -> {
+            sidebar.setVisible(!sidebar.isVisible());
+            revalidate();
+            repaint();
+        });
+        JPanel headerLeft = new JPanel(new FlowLayout(FlowLayout.LEFT, 10, 0));
+        headerLeft.setOpaque(false);
+        headerLeft.add(btnToggleSidebar);
+        headerLeft.add(lblBreadcrumb);
 
         JPanel headerRight = new JPanel(new FlowLayout(FlowLayout.RIGHT, 8, 0));
         headerRight.setOpaque(false);
         updateModeBadge();
 
         JButton btnRefresh = ThemeManager.primaryButton("Làm mới");
-        btnRefresh.addActionListener(e -> activateView(activeKey));
+        btnRefresh.addActionListener(e -> {
+            preloadedViews.remove(activeKey);
+            activateView(activeKey);
+        });
         JButton btnLogout = ThemeManager.secondaryButton("Đăng xuất");
         btnLogout.addActionListener(e -> {
             service.logout();
@@ -92,7 +110,7 @@ public class MainFrame extends JFrame {
         headerRight.add(lblModeBadge);
         headerRight.add(btnRefresh);
         headerRight.add(btnLogout);
-        header.add(lblBreadcrumb, BorderLayout.WEST);
+        header.add(headerLeft, BorderLayout.WEST);
         header.add(headerRight, BorderLayout.EAST);
 
         // Status bar dưới cùng
@@ -115,24 +133,19 @@ public class MainFrame extends JFrame {
     }
 
     private void registerViews(AuthSession s) {
-        addNav("dashboard", "Dashboard tổng quan", new DashboardView(service, lblStatus));
+        addNav("dashboard", "01. Dashboard tổng quan", new DashboardView(service, lblStatus));
         DatSanHubView bookingView = new DatSanHubView(service, lblStatus);
-        addNav("datsan", "Đặt sân & Lịch trống", bookingView);
+        addNav("datsan", "02. Đặt sân & Lịch trống", bookingView);
         if (s.isStaff()) {
-            addNav("cumsan", "Cụm sân, Sân & Bảng giá", new CumSanSanView(service, lblStatus));
-            addNav("khachhang", "Khách hàng", new KhachHangView(service, lblStatus));
-            addNav("dungcu", "Dụng cụ & Cho thuê", new DungCuHubView(service, lblStatus));
+            addNav("cumsan", "03. Cụm sân, Sân & Bảng giá", new CumSanSanView(service, lblStatus));
+            addNav("khachhang", "04. Khách hàng", new KhachHangView(service, lblStatus));
+            addNav("dungcu", "05. Dụng cụ & Cho thuê", new DungCuHubView(service, lblStatus));
         }
-        addNav("hoadon", "Hóa đơn & Thanh toán", new HoaDonThanhToanView(service, lblStatus));
-        addNav("baotri", s.isStaff() ? "Bảo trì & Thông báo" : "Thông báo", new BaoTriThongBaoView(service, lblStatus));
-        if (s.isStaff()) {
-            addNav("baocao", "Báo cáo thống kê MIS", new BaoCaoThongKeView(service, lblStatus));
-        }
-        if (s.isAdmin()) {
-            addNav("taikhoan", "Tài khoản & Phân quyền", new TaiKhoanPhanQuyenView(service, lblStatus));
-        }
-        addNav("caidat", "Hồ sơ & Cài đặt", new HoSoCaiDatView(service, lblStatus, () -> {
+        addNav("hoadon", "06. Hóa đơn & Thanh toán", new HoaDonThanhToanView(service, lblStatus));
+        addNav("baotri", s.isStaff() ? "07. Bảo trì & Thông báo" : "07. Thông báo", new BaoTriThongBaoView(service, lblStatus));
+        addNav("caidat", "08. Hồ sơ & Cài đặt", new HoSoCaiDatView(service, lblStatus, () -> {
             updateModeBadge();
+            preloadedViews.clear();
             activateView(activeKey);
         }));
     }
@@ -165,8 +178,20 @@ public class MainFrame extends JFrame {
         JPanel v = views.get(key);
         if (v instanceof NavigationController.RefreshablePanel rp) {
             lblBreadcrumb.setText(rp.getBreadcrumbTitle());
-            rp.refreshData();
+            if (preloadedViews.add(key)) {
+                rp.refreshData();
+            }
         }
+    }
+
+    private void preloadOtherViewsInRam() {
+        SwingUtilities.invokeLater(() -> {
+            for (Map.Entry<String, JPanel> e : views.entrySet()) {
+                if (preloadedViews.add(e.getKey()) && e.getValue() instanceof NavigationController.RefreshablePanel rp) {
+                    rp.refreshData();
+                }
+            }
+        });
     }
 
     private void updateModeBadge() {

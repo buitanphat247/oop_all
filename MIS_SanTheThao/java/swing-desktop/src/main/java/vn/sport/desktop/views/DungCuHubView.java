@@ -57,14 +57,18 @@ public class DungCuHubView extends JPanel implements NavigationController.Refres
         JButton btnAdd = ThemeManager.primaryButton("+ Thêm dụng cụ");
         JButton btnEdit = ThemeManager.secondaryButton("Sửa kho/giá");
         JButton btnDel = ThemeManager.dangerButton("Xóa");
-        btnAdd.addActionListener(e -> { if (EntityDialogs.showDungCuDialog(this, service, null, clusters)) refreshData(); });
-        btnEdit.addActionListener(e -> {
-            DungCu sel = tblKho.getSelectedItem();
+        Runnable onEditEq = () -> {
+            DungCu sel = tblKho.requireSelected("dụng cụ");
             if (sel != null && EntityDialogs.showDungCuDialog(this, service, sel, clusters)) refreshData();
-        });
+        };
+        btnAdd.addActionListener(e -> { if (EntityDialogs.showDungCuDialog(this, service, null, clusters)) refreshData(); });
+        btnEdit.addActionListener(e -> onEditEq.run());
+        tblKho.setOnDoubleClick(onEditEq);
         btnDel.addActionListener(e -> {
-            DungCu sel = tblKho.getSelectedItem();
-            if (sel != null) NavigationController.runAsync(this, statusLabel, () -> { service.deleteDungCu(sel.maDungCu); return null; }, v -> refreshData());
+            DungCu sel = tblKho.requireSelected("dụng cụ");
+            if (sel != null && JOptionPane.showConfirmDialog(this, "Xóa dụng cụ " + sel.tenDungCu + "?", "Xác nhận", JOptionPane.YES_NO_OPTION) == JOptionPane.YES_OPTION) {
+                NavigationController.runAsync(this, statusLabel, () -> { service.deleteDungCu(sel.maDungCu); return null; }, v -> refreshData());
+            }
         });
         tblKho.getToolbar().add(btnAdd); tblKho.getToolbar().add(btnEdit); tblKho.getToolbar().add(btnDel);
 
@@ -77,7 +81,7 @@ public class DungCuHubView extends JPanel implements NavigationController.Refres
         btnHuy.addActionListener(e -> returnSelected("Huy"));
         tblRent.getToolbar().add(btnTra); tblRent.getToolbar().add(btnHong); tblRent.getToolbar().add(btnHuy);
 
-        JPanel rentBar = new JPanel(new FlowLayout(FlowLayout.LEFT, 6, 4));
+        JPanel rentBar = new JPanel(new vn.sport.desktop.components.WrapLayout(FlowLayout.LEFT, 6, 4));
         rentBar.add(new JLabel("Phiếu đặt:")); rentBar.add(cboBooking);
         rentBar.add(new JLabel("Dụng cụ:")); rentBar.add(cboEquip);
         rentBar.add(new JLabel("SL:")); rentBar.add(spnQty);

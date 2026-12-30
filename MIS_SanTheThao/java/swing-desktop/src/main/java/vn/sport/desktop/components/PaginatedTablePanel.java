@@ -24,7 +24,7 @@ public class PaginatedTablePanel<T> extends JPanel {
     private final JLabel lblPageInfo = new JLabel("Trang 1/1 (0 bản ghi)");
     private final JLabel lblEmpty = new JLabel("Không có dữ liệu phù hợp bộ lọc.", SwingConstants.CENTER);
     private final JPanel centerCards = new JPanel(new CardLayout());
-    private final JPanel customToolbar = new JPanel(new FlowLayout(FlowLayout.LEFT, 6, 4));
+    private final JPanel customToolbar = new JPanel(new WrapLayout(FlowLayout.LEFT, 6, 4));
 
     private List<T> allData = new ArrayList<>();
     private List<T> filteredData = new ArrayList<>();
@@ -44,10 +44,10 @@ public class PaginatedTablePanel<T> extends JPanel {
         this.table.setAutoResizeMode(JTable.AUTO_RESIZE_ALL_COLUMNS);
         this.table.setFillsViewportHeight(true);
 
-        JPanel topBar = new JPanel(new BorderLayout(8, 4));
+        JPanel topBar = new JPanel(new BorderLayout(8, 6));
         topBar.setOpaque(false);
 
-        JPanel searchFilterPanel = new JPanel(new FlowLayout(FlowLayout.LEFT, 6, 4));
+        JPanel searchFilterPanel = new JPanel(new FlowLayout(FlowLayout.LEFT, 8, 4));
         searchFilterPanel.setOpaque(false);
         txtSearch.putClientProperty("JTextField.placeholderText", "Tìm kiếm nhanh...");
         txtSearch.getDocument().addDocumentListener(new DocumentListener() {
@@ -82,9 +82,9 @@ public class PaginatedTablePanel<T> extends JPanel {
         exportPanel.add(btnPrint);
 
         customToolbar.setOpaque(false);
-        JPanel topRow = new JPanel(new BorderLayout());
+        JPanel topRow = new JPanel(new BorderLayout(12, 0));
         topRow.setOpaque(false);
-        topRow.add(searchFilterPanel, BorderLayout.WEST);
+        topRow.add(searchFilterPanel, BorderLayout.CENTER);
         topRow.add(exportPanel, BorderLayout.EAST);
 
         topBar.add(topRow, BorderLayout.NORTH);
@@ -148,6 +148,25 @@ public class PaginatedTablePanel<T> extends JPanel {
         if (viewRow < 0) return null;
         int modelRow = table.convertRowIndexToModel(viewRow);
         return model.getRowAt(modelRow);
+    }
+
+    public T requireSelected(String entityLabel) {
+        T item = getSelectedItem();
+        if (item == null) {
+            JOptionPane.showMessageDialog(this, "Vui lòng chọn 1 " + entityLabel + " trong bảng trước khi thao tác.", "Chưa chọn dữ liệu", JOptionPane.INFORMATION_MESSAGE);
+        }
+        return item;
+    }
+
+    public void setOnDoubleClick(Runnable action) {
+        table.addMouseListener(new java.awt.event.MouseAdapter() {
+            @Override
+            public void mouseClicked(java.awt.event.MouseEvent e) {
+                if (e.getClickCount() == 2 && SwingUtilities.isLeftMouseButton(e) && getSelectedItem() != null) {
+                    action.run();
+                }
+            }
+        });
     }
 
     private void applyFilterAndPage() {
