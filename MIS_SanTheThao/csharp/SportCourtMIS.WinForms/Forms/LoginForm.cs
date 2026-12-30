@@ -33,6 +33,7 @@ public sealed class LoginForm : Form
         _service = service;
         _session = session;
         BuildUi();
+        Shown += async (_, _) => await AutoDetectModeAsync();
     }
 
     private void BuildUi()
@@ -137,6 +138,20 @@ public sealed class LoginForm : Form
         return btn;
     }
 
+    private async Task AutoDetectModeAsync()
+    {
+        _session.BaseUrl = _txtUrl.Text.Trim();
+        _lblStatus.ForeColor = UiTheme.TextMuted;
+        _lblStatus.Text = "Đang kiểm tra kết nối API Server (" + _session.BaseUrl + ")...";
+        bool ok = await _service.TestConnectionAsync();
+        AppConfig.Current.RunMode = ok ? AppRunMode.Api : AppRunMode.Demo;
+        _cboMode.SelectedIndex = ok ? 1 : 0;
+        _lblStatus.ForeColor = ok ? UiTheme.Success : ThemeManager.MutedColor;
+        _lblStatus.Text = ok
+            ? "Đã kết nối API Server + SQL Server (Dữ liệu chính)."
+            : "Không kết nối được API (:8080) — tự động dùng Demo Mode JSON cục bộ.";
+    }
+
     private async Task PingApiAsync()
     {
         AppConfig.Current.ApiBaseUrl = _txtUrl.Text.Trim();
@@ -150,9 +165,15 @@ public sealed class LoginForm : Form
 
     private async Task LoginAsync()
     {
-        AppConfig.Current.RunMode = _cboMode.SelectedIndex == 1 ? AppRunMode.Api : AppRunMode.Demo;
         AppConfig.Current.ApiBaseUrl = _txtUrl.Text.Trim();
         _session.BaseUrl = AppConfig.Current.ApiBaseUrl;
+        bool wantApi = _cboMode.SelectedIndex == 1;
+        if (wantApi && !await _service.TestConnectionAsync())
+        {
+            wantApi = false;
+            _cboMode.SelectedIndex = 0;
+        }
+        AppConfig.Current.RunMode = wantApi ? AppRunMode.Api : AppRunMode.Demo;
         _btnLogin.Enabled = false;
         _lblStatus.ForeColor = UiTheme.TextMuted;
         _lblStatus.Text = "Đang xác thực tài khoản...";

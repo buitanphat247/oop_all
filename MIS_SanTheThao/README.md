@@ -6,9 +6,114 @@
 
 ---
 
-## 1. Kiến trúc hệ thống
+## 1. Hướng dẫn chạy dự án từ A → Z (Bật SQL Database trước)
 
-Hệ thống hỗ trợ 2 chế độ hoạt động độc lập ngay trên màn hình đăng nhập:
+Hệ thống chạy theo luồng: **SQL Server (`:1433`) → Spring Boot Backend (`:8080`) → Java Swing / C# WinForms**.  
+Ứng dụng Desktop hỗ trợ **tự động dò kết nối** khi mở màn hình Đăng nhập:
+- Nếu **SQL Server + Backend (`:8080`) đã bật** → tự động chọn **API Mode** (đọc/ghi dữ liệu chính trên SQL Server).
+- Nếu **chưa bật Backend** → tự động chuyển sang **Demo Mode** (dùng bộ JSON cục bộ `demo-data/sport_demo_data.json`).
+
+---
+
+### Bước 1 — Bật SQL Server Database (`SportCourtMIS`) trước
+
+#### Cách A: Dùng Docker Compose (Khuyên dùng — tự tạo DB + 14 bảng + nạp 4.078 bản ghi)
+1. Mở terminal tại thư mục `MIS_SanTheThao/database`:
+   ```bash
+   cd MIS_SanTheThao/database
+   docker compose up -d sqlserver db-init
+   ```
+2. Kiểm tra log nạp dữ liệu thành công (thấy đủ 14 bảng và `SportCourtMIS ready!`):
+   ```bash
+   docker logs sportcourt_db_init
+   ```
+3. Mở **SSMS / Azure Data Studio / DBeaver** để xem dữ liệu trực tiếp với thông số:
+   | Thông số | Giá trị |
+   |---|---|
+   | **Server / Host** | `localhost,1433` |
+   | **Database** | `SportCourtMIS` |
+   | **Username** | `sa` |
+   | **Password** | `YourStrong@Passw0rd` |
+   | **TrustServerCertificate** | `True` |
+
+#### Cách B: Dùng SQL Server cài sẵn trên máy (không dùng Docker)
+- **Windows:** chạy `MIS_SanTheThao\database\INIT_DB.bat`
+- **Linux / macOS:** chạy `./MIS_SanTheThao/database/INIT_DB.sh`
+- **SSMS:** mở `MIS_SanTheThao/database/Setup_All.sql` → bật **Query → SQLCMD Mode** → nhấn **Execute (F5)** (hoặc chạy lần lượt `00_CreateDatabase.sql` → `Schema.sql` → `SeedData.sql` → `VerifyData.sql`).
+
+---
+
+### Bước 2 — Bật Spring Boot Backend (`http://localhost:8080`)
+
+#### Nếu dùng Docker (bật luôn cả SQL Server + Backend trong 1 lệnh):
+```bash
+cd MIS_SanTheThao/database
+docker compose up -d
+```
+*(Service `backend` tự động đợi `db-init` hoàn tất rồi mới khởi chạy trên cổng `8080`).*
+
+#### Nếu chạy Backend bằng Maven / Java trực tiếp trên máy:
+```bash
+./RUN_BACKEND.sh sport
+# Hoặc:
+mvn -f MIS_SanTheThao/java/pom.xml spring-boot:run
+```
+*(Thông số DB mặc định nằm trong `MIS_SanTheThao/java/src/main/resources/application.yml`, có thể ghi đè qua biến môi trường `DB_URL`, `DB_USER`, `DB_PASS`, `JWT_SECRET`).*
+
+#### Kiểm tra Backend đã kết nối SQL Server thành công:
+```bash
+curl http://localhost:8080/api/health
+```
+Kết quả chuẩn:
+```json
+{"status":"UP","service":"sport-court-api"}
+```
+
+---
+
+### Bước 3 — Chạy ứng dụng Desktop (Java Swing & C# WinForms)
+
+#### 3.1. Chạy Java Swing (Linux / macOS / Windows)
+- Chạy từ file `.jar` đã build sẵn:
+  ```bash
+  java -jar MIS_SanTheThao/java/swing-desktop/target/sport-court-swing-1.0.0.jar
+  ```
+- Hoặc chạy qua Maven / script:
+  ```bash
+  ./RUN_JAVA_SWING.sh sport        # Linux / macOS
+  RUN_JAVA_SWING.bat sport         # Windows
+  ```
+
+#### 3.2. Chạy C# WinForms (Windows)
+- Chạy trực tiếp file thực thi đã publish:
+  ```bat
+  MIS_SanTheThao\csharp\publish-win64\SportCourtMIS.WinForms.exe
+  ```
+- Hoặc chạy từ source bằng .NET 8 Desktop SDK:
+  ```bat
+  RUN_CSHARP_WINFORMS.bat sport
+  ```
+
+> **Lưu ý khi đăng nhập:** Ở màn hình Đăng nhập, app tự động kiểm tra `http://localhost:8080`. Nếu thấy thông báo *"Đã kết nối API Server + SQL Server (Dữ liệu chính)"*, bạn chỉ cần chọn tài khoản mẫu hoặc nhập `admin_khang` / `Admin@123` rồi bấm **Đăng nhập**. Cả Java Swing và C# WinForms sẽ thao tác chung trên cùng 1 database `SportCourtMIS`.
+
+---
+
+### Bước 4 — Dừng hệ thống / Khôi phục dữ liệu sạch (khi cần)
+- **Tắt Backend & SQL Server (giữ nguyên dữ liệu đã thao tác):**
+  ```bash
+  cd MIS_SanTheThao/database
+  docker compose down
+  ```
+- **Xóa sạch volume để seed lại 4.078 bản ghi từ đầu:**
+  ```bash
+  cd MIS_SanTheThao/database
+  docker compose down -v
+  docker compose up -d
+  ```
+
+---
+
+## 2. Kiến trúc hệ thống
 
 ```text
 ┌─────────────────────────────┐
@@ -19,15 +124,12 @@ Hệ thống hỗ trợ 2 chế độ hoạt động độc lập ngay trên mà
 │  C# WinForms Desktop (.exe) │──┘
 └─────────────────────────────┘
         │
-        └── Demo Mode (Offline) ────► demo-data/sport_demo_data.json (4.078 bản ghi)
+        └── Demo Mode (Auto-fallback khi offline) ──► demo-data/sport_demo_data.json (4.078 bản ghi)
 ```
-
-- **Demo Mode:** Chạy trực tiếp không cần SQL Server hay Backend; dữ liệu nạp sẵn vào RAM và lưu thay đổi cục bộ vào `sport_demo_working.json` (có nút khôi phục mặc định).
-- **API Mode:** Cả Java Swing và C# WinForms kết nối chung **Spring Boot Backend (`http://localhost:8080`)** đọc/ghi trực tiếp trên **SQL Server (`SportCourtMIS`)**.
 
 ---
 
-## 2. Sơ đồ ERD (14 thực thể)
+## 3. Sơ đồ ERD (14 thực thể)
 
 ```mermaid
 erDiagram
@@ -180,7 +282,7 @@ erDiagram
 
 ---
 
-## 3. Cấu trúc thư mục
+## 4. Cấu trúc thư mục
 
 - `database/`:
   - `00_CreateDatabase.sql`: Tạo database `SportCourtMIS` nếu chưa tồn tại.
@@ -188,72 +290,18 @@ erDiagram
   - `SeedData.sql`: Nạp **4.078 bản ghi** mẫu nhất quán trên 14 bảng (tối thiểu yêu cầu 3.368).
   - `Queries_Q01_Q30.sql`: Đầy đủ 30 truy vấn T-SQL phân chia `Q01–Q15` và `Q16–Q30`.
   - `VerifyData.sql`: Kiểm tra số lượng từng bảng và tính toàn vẹn dữ liệu.
-  - `Setup_All.sql`, `docker-compose.yml`, `INIT_DB.sh`, `INIT_DB.bat`, `README_SQLSERVER.md`: Bộ khởi tạo SQL Server tự động.
+  - `Setup_All.sql`, `docker-compose.yml`, `INIT_DB.sh`, `INIT_DB.bat`, `README_SQLSERVER.md`: Bộ khởi tạo SQL Server & Backend tự động.
 - `demo-data/`: `sport_demo_data.json` (**4.078 bản ghi**) cho Demo Mode offline.
 - `java/`:
-  - Spring Boot 3.4 REST API (cổng mặc định `8080`, cấu hình tại `src/main/resources/application.yml`).
-  - `swing-desktop/`: Ứng dụng **Java Swing Desktop** (FlatLaf + JFreeChart + Jackson + JUnit 5), file build sẵn tại `swing-desktop/target/sport-court-swing-1.0.0.jar`.
+  - Spring Boot 3.4 REST API + `Dockerfile` (cổng `8080`, cấu hình tại `src/main/resources/application.yml`).
+  - `swing-desktop/`: Ứng dụng **Java Swing Desktop** (FlatLaf + JFreeChart + Jackson + JUnit 5), file chạy tại `swing-desktop/target/sport-court-swing-1.0.0.jar`.
 - `csharp/`:
   - Giải pháp **C# WinForms (.NET 8 Windows)** (`SportCourtMIS.sln`), file publish Windows x64 tại `csharp/publish-win64/SportCourtMIS.WinForms.exe`.
 - `screenshots/`: Ảnh chụp màn hình thực tế ứng dụng Java Swing (Light Mode).
 
 ---
 
-## 4. Hướng dẫn Setup Database (SQL Server)
-
-### Cách 1 — Khởi chạy nhanh bằng Docker Compose (Khuyên dùng)
-Tự động bật SQL Server 2022 trên cổng `1433`, tạo database `SportCourtMIS`, tạo 14 bảng, nạp 4.078 bản ghi và chạy kiểm tra:
-```bash
-cd MIS_SanTheThao/database
-docker compose up -d
-```
-Xem log kiểm tra sau khi nạp xong:
-```bash
-docker logs sportcourt_db_init
-```
-
-### Cách 2 — Dùng SQL Server cài sẵn trên máy (Windows / Linux)
-- **Windows:** chạy `MIS_SanTheThao\database\INIT_DB.bat`
-- **Linux / macOS:** chạy `./MIS_SanTheThao/database/INIT_DB.sh`
-- **SSMS (SQL Server Management Studio):** mở `Setup_All.sql` → bật **Query → SQLCMD Mode** → **Execute (F5)** (hoặc chạy lần lượt `00_CreateDatabase.sql` → `Schema.sql` → `SeedData.sql` → `VerifyData.sql`).
-
-### Thông số kết nối SQL Server
-| Thông số | Giá trị |
-|---|---|
-| **Server / Host** | `localhost,1433` |
-| **Database** | `SportCourtMIS` |
-| **Username** | `sa` |
-| **Password** | `YourStrong@Passw0rd` |
-| **TrustServerCertificate** | `True` |
-
----
-
-## 5. Hướng dẫn chạy dự án
-
-### A. Chạy nhanh ở Demo Mode (không cần DB/Backend)
-- **Java Swing (Linux/Windows):**
-  ```bash
-  java -jar MIS_SanTheThao/java/swing-desktop/target/sport-court-swing-1.0.0.jar
-  ```
-  *(Hoặc chạy `./RUN_JAVA_SWING.sh sport` trên Linux / `RUN_JAVA_SWING.bat sport` trên Windows).*
-- **C# WinForms (Windows):**
-  Chạy trực tiếp `MIS_SanTheThao\csharp\publish-win64\SportCourtMIS.WinForms.exe` (hoặc `RUN_CSHARP_WINFORMS.bat sport`).
-
-### B. Chạy đầy đủ API Mode (Java Swing + C# WinForms dùng chung SQL Server)
-1. **Bước 1 — Đảm bảo SQL Server `SportCourtMIS` đang chạy** (theo mục 4).
-2. **Bước 2 — Khởi chạy Spring Boot Backend (cổng `8080`):**
-   ```bash
-   ./RUN_BACKEND.sh sport
-   # Hoặc chạy trực tiếp bằng Maven:
-   mvn -f MIS_SanTheThao/java/pom.xml spring-boot:run
-   ```
-   *(Cấu hình DB đọc từ `MIS_SanTheThao/java/src/main/resources/application.yml` hoặc biến môi trường `DB_URL`, `DB_USER`, `DB_PASS`, `JWT_SECRET`).*
-3. **Bước 3 — Mở Java Swing hoặc C# WinForms:**
-   Tại màn hình Đăng nhập, chọn **API Mode (`http://localhost:8080`)** rồi đăng nhập bằng tài khoản mẫu bên dưới.
-
----
-
-## 6. Tài khoản đăng nhập mẫu (Demo Mode & API Mode)
+## 5. Tài khoản đăng nhập mẫu (Demo Mode & API Mode)
 
 | Vai trò | Tên đăng nhập | Mật khẩu | Ghi chú |
 |---|---|---|---|

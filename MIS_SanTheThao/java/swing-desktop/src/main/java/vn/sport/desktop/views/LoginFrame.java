@@ -32,6 +32,7 @@ public class LoginFrame extends JFrame {
         setSize(Math.max(getWidth(), 640), Math.max(getHeight(), 490));
         setMinimumSize(new Dimension(600, 460));
         setLocationRelativeTo(null);
+        autoDetectMode();
     }
 
     private void buildUi() {
@@ -115,14 +116,43 @@ public class LoginFrame extends JFrame {
         }.execute();
     }
 
+    private void autoDetectMode() {
+        lblStatus.setText("Đang kiểm tra kết nối API Server (" + AppConfig.get().getApiBaseUrl() + ")...");
+        new SwingWorker<Boolean, Void>() {
+            @Override protected Boolean doInBackground() { return service.pingApi(); }
+            @Override protected void done() {
+                try {
+                    boolean ok = get();
+                    AppConfig.RunMode mode = ok ? AppConfig.RunMode.API : AppConfig.RunMode.DEMO;
+                    AppConfig.get().setRunMode(mode);
+                    cboMode.setSelectedItem(mode);
+                    lblStatus.setForeground(ok ? Color.decode("#16A34A") : Color.decode("#64748B"));
+                    lblStatus.setText(ok
+                        ? "Đã kết nối API Server + SQL Server (Dữ liệu chính)."
+                        : "Không kết nối được API — tự động dùng Demo Mode JSON cục bộ.");
+                } catch (Exception ignored) {
+                    AppConfig.get().setRunMode(AppConfig.RunMode.DEMO);
+                    cboMode.setSelectedItem(AppConfig.RunMode.DEMO);
+                }
+            }
+        }.execute();
+    }
+
     private void doLogin() {
-        AppConfig.get().setRunMode((AppConfig.RunMode) cboMode.getSelectedItem());
+        AppConfig.RunMode selected = (AppConfig.RunMode) cboMode.getSelectedItem();
         AppConfig.get().setApiBaseUrl(txtApiUrl.getText());
         String u = txtUser.getText().trim();
         String p = new String(txtPass.getPassword());
         lblStatus.setText("Đang xác thực...");
         new SwingWorker<AuthSession, Void>() {
-            @Override protected AuthSession doInBackground() { return service.login(u, p); }
+            @Override protected AuthSession doInBackground() {
+                AppConfig.RunMode effective = selected;
+                if (selected == AppConfig.RunMode.API && !service.pingApi()) {
+                    effective = AppConfig.RunMode.DEMO;
+                }
+                AppConfig.get().setRunMode(effective);
+                return service.login(u, p);
+            }
             @Override protected void done() {
                 try {
                     AuthSession s = get();
@@ -130,6 +160,7 @@ public class LoginFrame extends JFrame {
                     onLoggedIn.accept(s);
                 } catch (Exception ex) {
                     Throwable root = ex.getCause() != null ? ex.getCause() : ex;
+                    lblStatus.setForeground(Color.decode("#DC2626"));
                     lblStatus.setText(root.getMessage());
                     JOptionPane.showMessageDialog(LoginFrame.this, root.getMessage(), "Đăng nhập thất bại", JOptionPane.ERROR_MESSAGE);
                 }
