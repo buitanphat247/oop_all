@@ -50,6 +50,7 @@ public sealed class MainForm : Form
     };
 
     private readonly Dictionary<string, (Button NavBtn, string Breadcrumb, UserControl View)> _pages = new();
+    private Panel? _sidebar;
     private UserControl? _activeView;
     private string _activeKey = "dashboard";
 
@@ -67,10 +68,11 @@ public sealed class MainForm : Form
     {
         Text = $"Sport Court MIS — {_session.HoTen} ({_session.VaiTro})";
         Size = new Size(1380, 840);
-        MinimumSize = new Size(1100, 700);
+        MinimumSize = new Size(960, 640);
         StartPosition = FormStartPosition.CenterScreen;
 
-        var sidebar = new Panel { Dock = DockStyle.Left, Width = 236, BackColor = UiTheme.SidebarBg, Tag = "KEEP_COLOR" };
+        _sidebar = new Panel { Dock = DockStyle.Left, Width = 236, BackColor = UiTheme.SidebarBg, Tag = "KEEP_COLOR" };
+        var sidebar = _sidebar;
         var brand = new Panel { Dock = DockStyle.Top, Height = 78, Padding = new Padding(14, 12, 10, 8), Tag = "KEEP_COLOR" };
         brand.Controls.Add(new Label
         {
@@ -106,8 +108,34 @@ public sealed class MainForm : Form
         sidebar.Controls.Add(brand);
         sidebar.Controls.Add(footerInfo);
 
-        var header = new Panel { Dock = DockStyle.Top, Height = 56, Padding = new Padding(14, 8, 14, 8) };
-        var rightHeader = new FlowLayoutPanel { Dock = DockStyle.Right, Width = 470, FlowDirection = FlowDirection.RightToLeft };
+        var header = new Panel { Dock = DockStyle.Top, Height = 56, Padding = new Padding(12, 8, 12, 8), BackColor = Color.White };
+        var leftHeader = new FlowLayoutPanel
+        {
+            Dock = DockStyle.Left,
+            AutoSize = true,
+            AutoSizeMode = AutoSizeMode.GrowAndShrink,
+            WrapContents = false,
+            Padding = new Padding(0, 2, 0, 0)
+        };
+        Button btnToggleSidebar = UiTheme.CreateSecondaryButton("☰", 42);
+        btnToggleSidebar.Font = new Font("Segoe UI", 11f, FontStyle.Bold);
+        btnToggleSidebar.Margin = new Padding(0, 1, 10, 0);
+        btnToggleSidebar.Click += (_, _) =>
+        {
+            if (_sidebar != null) _sidebar.Visible = !_sidebar.Visible;
+        };
+        leftHeader.Controls.Add(btnToggleSidebar);
+        leftHeader.Controls.Add(_lblBreadcrumb);
+
+        var rightHeader = new FlowLayoutPanel
+        {
+            Dock = DockStyle.Right,
+            AutoSize = true,
+            AutoSizeMode = AutoSizeMode.GrowAndShrink,
+            WrapContents = false,
+            FlowDirection = FlowDirection.RightToLeft,
+            Padding = new Padding(0, 2, 0, 0)
+        };
         Button btnLogout = UiTheme.CreateSecondaryButton("Đăng xuất", 102);
         Button btnRefresh = UiTheme.CreatePrimaryButton("Làm mới", 94);
         btnLogout.Click += (_, _) => { LogoutRequested = true; Close(); };
@@ -117,7 +145,7 @@ public sealed class MainForm : Form
         rightHeader.Controls.Add(btnRefresh);
         rightHeader.Controls.Add(_lblModeBadge);
 
-        header.Controls.Add(_lblBreadcrumb);
+        header.Controls.Add(leftHeader);
         header.Controls.Add(rightHeader);
 
         RegisterPages();

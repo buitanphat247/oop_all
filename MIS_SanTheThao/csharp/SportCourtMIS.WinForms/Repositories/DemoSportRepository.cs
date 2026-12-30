@@ -27,6 +27,8 @@ public sealed class DemoSportRepository : ISportRepository
         _session = session;
     }
 
+    public void Preload() => _ = Db();
+
     private SportDemoStore Db()
     {
         if (_store is not null) return _store;

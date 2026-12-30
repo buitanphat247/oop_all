@@ -47,6 +47,7 @@ public sealed class CumSanSanControl : UserControl, IRefreshableView
             btnAddCum.Click += async (_, _) => await AddCumAsync();
             btnEditCum.Click += async (_, _) => await EditCumAsync();
             btnDelCum.Click += async (_, _) => await DeleteCumAsync();
+            _cumGrid.Grid.CellDoubleClick += async (_, e) => { if (e.RowIndex >= 0) await EditCumAsync(); };
             _cumGrid.Toolbar.Controls.AddRange([btnAddCum, btnEditCum, btnDelCum]);
         }
         tpCum.Controls.Add(_cumGrid);
@@ -67,6 +68,7 @@ public sealed class CumSanSanControl : UserControl, IRefreshableView
             btnAddSan.Click += async (_, _) => await AddSanAsync();
             btnEditSan.Click += async (_, _) => await EditSanAsync();
             btnDelSan.Click += async (_, _) => await DeleteSanAsync();
+            _sanGrid.Grid.CellDoubleClick += async (_, e) => { if (e.RowIndex >= 0) await EditSanAsync(); };
             _sanGrid.Toolbar.Controls.AddRange([btnAddSan, btnEditSan, btnDelSan]);
         }
         tpSan.Controls.Add(_sanGrid);

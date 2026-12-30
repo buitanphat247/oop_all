@@ -17,6 +17,10 @@ internal static class Program
         var session = new AuthSessionService();
         using var apiClient = new ApiClient(session);
         var service = new SportAppService(apiClient, session);
+        _ = Task.Run(() =>
+        {
+            try { service.PreloadDemoData(); } catch { /* ignore */ }
+        });
 
         while (true)
         {

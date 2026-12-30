@@ -15,8 +15,8 @@ public sealed class AppConfig
 
     public AppRunMode RunMode { get; set; } = AppRunMode.Demo;
     public string ApiBaseUrl { get; set; } = "http://localhost:8080";
-    public bool DarkMode { get; set; }
-    public int PageSize { get; set; } = 25;
+    public bool DarkMode => false;
+    public int PageSize { get; set; } = 100;
 
     public string ResolveSeedDemoPath()
     {

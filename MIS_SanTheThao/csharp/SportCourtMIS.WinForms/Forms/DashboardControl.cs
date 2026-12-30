@@ -33,7 +33,6 @@ public sealed class DashboardControl : UserControl, IRefreshableView
     private readonly ChartCanvasPanel _chartType = new("Doanh thu theo loại sân", ChartKind.Pie);
     private readonly ChartCanvasPanel _chartUtil = new("Trạng thái sử dụng sân", ChartKind.Pie);
     private readonly ChartCanvasPanel _chartEquip = new("Top dụng cụ được thuê", ChartKind.Bar);
-    private readonly DataGridView _gridDebt = UiTheme.CreateGrid();
 
     public DashboardControl(SportAppService service, AuthSessionService session)
     {
@@ -84,11 +83,7 @@ public sealed class DashboardControl : UserControl, IRefreshableView
         chartsGrid.Controls.Add(_chartUtil, 0, 1);
         chartsGrid.Controls.Add(_chartEquip, 1, 1);
 
-        var debtBox = new GroupBox { Text = "Hóa đơn còn công nợ cần theo dõi", Dock = DockStyle.Bottom, Height = 165, Padding = new Padding(6) };
-        debtBox.Controls.Add(_gridDebt);
-
         Controls.Add(chartsGrid);
-        Controls.Add(debtBox);
         Controls.Add(kpiGrid);
     }
 
@@ -115,7 +110,7 @@ public sealed class DashboardControl : UserControl, IRefreshableView
 
         _vCumSan.Text = kpi.TongCumSan.ToString("N0");
         _vTongSan.Text = kpi.TongSan.ToString("N0");
-        _vSanTrong.Text = kpi.SanTrong.ToString("N0");
+        _vSanTrong.Text = kpi.SanTrongHomNay.ToString("N0");
         _vSanDangDung.Text = kpi.SanDangSuDung.ToString("N0");
         _vSanBaoTri.Text = kpi.SanBaoTri.ToString("N0");
         _vDatHomNay.Text = kpi.LuotDatHomNay.ToString("N0");
@@ -123,8 +118,8 @@ public sealed class DashboardControl : UserControl, IRefreshableView
         _vDungCuThue.Text = kpi.DungCuDangThue.ToString("N0");
         _vDoanhThuHomNay.Text = FormatHelper.Vnd(kpi.DoanhThuHomNay);
         _vDoanhThuThang.Text = FormatHelper.Vnd(kpi.DoanhThuThang);
-        _vCongNo.Text = FormatHelper.Vnd(kpi.CongNo);
-        _vTyLeSuDung.Text = $"{kpi.TyLeSuDung:F1}%";
+        _vCongNo.Text = FormatHelper.Vnd(kpi.TongCongNo);
+        _vTyLeSuDung.Text = $"{kpi.TyLeSuDungPhanTram:F1}%";
 
         _chartRev12.SetData("Doanh thu 12 tháng", ChartKind.Bar,
             rev12.OrderBy(kv => kv.Key).Select(kv => ($"T{kv.Key}", (double)kv.Value, ThemeManager.Primary)).ToList());
@@ -135,24 +130,12 @@ public sealed class DashboardControl : UserControl, IRefreshableView
 
         _chartUtil.SetData("Tình trạng sân hôm nay", ChartKind.Pie,
         [
-            ("Sẵn sàng", kpi.SanTrong, UiTheme.Success),
+            ("Sẵn sàng", kpi.SanTrongHomNay, UiTheme.Success),
             ("Đang sử dụng", kpi.SanDangSuDung, ThemeManager.Secondary),
             ("Bảo trì", kpi.SanBaoTri, UiTheme.Warning)
         ]);
 
         _chartEquip.SetData("Top 5 dụng cụ được thuê nhiều", ChartKind.Bar,
             topEquip.OrderByDescending(kv => kv.Value).Take(5).Select((kv, idx) => (kv.Key, (double)kv.Value, palette[idx % palette.Length])).ToList());
-
-        List<HoaDonDto> invs = await _service.ListHoaDonAsync();
-        _gridDebt.DataSource = invs.Where(h => h.ConNo > 0).OrderByDescending(h => h.ConNo).Take(25).Select(h => new
-        {
-            h.MaHoaDon,
-            h.MaPhieuDat,
-            h.TenKhachHang,
-            HanTT = h.HanThanhToan ?? "-",
-            TongTien = FormatHelper.Vnd(h.TongTien),
-            ConNo = FormatHelper.Vnd(h.ConNo),
-            h.TrangThai
-        }).ToList();
     }
 }

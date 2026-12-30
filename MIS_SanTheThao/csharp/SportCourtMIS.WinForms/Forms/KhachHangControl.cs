@@ -40,6 +40,7 @@ public sealed class KhachHangControl : UserControl, IRefreshableView
         btnAddKh.Click += async (_, _) => await AddKhAsync();
         btnEditKh.Click += async (_, _) => await EditKhAsync();
         btnDelKh.Click += async (_, _) => await DeleteKhAsync();
+        _khGrid.Grid.CellDoubleClick += async (_, e) => { if (e.RowIndex >= 0) await EditKhAsync(); };
         _khGrid.Toolbar.Controls.AddRange([btnAddKh, btnEditKh, btnDelKh]);
         tpKh.Controls.Add(_khGrid);
 
@@ -56,6 +57,7 @@ public sealed class KhachHangControl : UserControl, IRefreshableView
         btnAddKg.Click += async (_, _) => await AddKgAsync();
         btnEditKg.Click += async (_, _) => await EditKgAsync();
         btnDelKg.Click += async (_, _) => await DeleteKgAsync();
+        _kgGrid.Grid.CellDoubleClick += async (_, e) => { if (e.RowIndex >= 0) await EditKgAsync(); };
         _kgGrid.Toolbar.Controls.AddRange([btnAddKg, btnEditKg, btnDelKg]);
         tpKg.Controls.Add(_kgGrid);
 

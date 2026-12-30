@@ -20,6 +20,7 @@ public sealed class SportAppService : ISportRepository
 
     private ISportRepository Repo => AppConfig.Current.RunMode == AppRunMode.Api ? _apiRepo : _demoRepo;
 
+    public void PreloadDemoData() => _demoRepo.Preload();
     public void ResetDemoData() => _demoRepo.ResetToSeed();
     public Task<bool> TestConnectionAsync() => _apiRepo.TestConnectionAsync();
     public Task<AuthResponse> LoginAsync(string username, string password) => Repo.LoginAsync(username, password);

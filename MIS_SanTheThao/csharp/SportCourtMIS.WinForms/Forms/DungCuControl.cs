@@ -48,6 +48,7 @@ public sealed class DungCuControl : UserControl, IRefreshableView
             btnAdd.Click += async (_, _) => await AddEquipAsync();
             btnEdit.Click += async (_, _) => await EditEquipAsync();
             btnDel.Click += async (_, _) => await DeleteEquipAsync();
+            _khoGrid.Grid.CellDoubleClick += async (_, e) => { if (e.RowIndex >= 0) await EditEquipAsync(); };
             _khoGrid.Toolbar.Controls.AddRange([btnAdd, btnEdit, btnDel]);
         }
         Button btnRent = UiTheme.CreatePrimaryButton("Thuê theo phiếu đặt", 150);

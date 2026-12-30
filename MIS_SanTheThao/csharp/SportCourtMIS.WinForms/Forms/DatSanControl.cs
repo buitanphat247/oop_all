@@ -39,36 +39,53 @@ public sealed class DatSanControl : UserControl, IRefreshableView
     {
         var split = new SplitContainer { Dock = DockStyle.Fill, Orientation = Orientation.Horizontal, SplitterDistance = 265 };
 
-        // Top: Tìm sân trống + Tạo phiếu đặt sân
+        // Top: Tìm sân trống + Tạo phiếu đặt sân (tách 2 thanh WrapLayout không chen chúc)
         var topPanel = new Panel { Dock = DockStyle.Fill };
-        var bar = new FlowLayoutPanel { Dock = DockStyle.Top, Height = 76, Padding = new Padding(4) };
+        var searchBar = new FlowLayoutPanel
+        {
+            Dock = DockStyle.Top,
+            AutoSize = true,
+            AutoSizeMode = AutoSizeMode.GrowAndShrink,
+            WrapContents = true,
+            Padding = new Padding(6, 6, 6, 4)
+        };
         _cboLoai.Items.AddRange(["Tất cả", "CauLong", "Pickleball"]);
         _cboLoai.SelectedIndex = 0;
 
         Button btnFind = UiTheme.CreateSecondaryButton("Tìm sân trống", 118);
-        Button btnCreate = UiTheme.CreatePrimaryButton("Tạo phiếu đặt", 122);
+        Button btnCreate = UiTheme.CreatePrimaryButton("Đặt sân đang chọn", 142);
         btnFind.Click += async (_, _) => await FindAvailableAsync();
         btnCreate.Click += async (_, _) => await CreateBookingAsync();
 
-        bar.Controls.Add(new Label { Text = "Cụm:", AutoSize = true, Margin = new Padding(4, 8, 2, 0) });
-        bar.Controls.Add(_cboCum);
-        bar.Controls.Add(new Label { Text = "Loại:", AutoSize = true, Margin = new Padding(4, 8, 2, 0) });
-        bar.Controls.Add(_cboLoai);
-        bar.Controls.Add(new Label { Text = "Ngày:", AutoSize = true, Margin = new Padding(4, 8, 2, 0) });
-        bar.Controls.Add(_dtpNgay);
-        bar.Controls.Add(new Label { Text = "Từ:", AutoSize = true, Margin = new Padding(4, 8, 2, 0) });
-        bar.Controls.Add(_txtGioBd);
-        bar.Controls.Add(new Label { Text = "Đến:", AutoSize = true, Margin = new Padding(4, 8, 2, 0) });
-        bar.Controls.Add(_txtGioKt);
-        bar.Controls.Add(btnFind);
-        bar.Controls.Add(new Label { Text = "Khách:", AutoSize = true, Margin = new Padding(4, 8, 2, 0) });
-        bar.Controls.Add(_cboKhach);
-        bar.Controls.Add(new Label { Text = "Cọc:", AutoSize = true, Margin = new Padding(4, 8, 2, 0) });
-        bar.Controls.Add(_numCoc);
-        bar.Controls.Add(btnCreate);
+        searchBar.Controls.Add(new Label { Text = "Cụm:", AutoSize = true, Margin = new Padding(4, 8, 2, 0) });
+        searchBar.Controls.Add(_cboCum);
+        searchBar.Controls.Add(new Label { Text = "Loại:", AutoSize = true, Margin = new Padding(6, 8, 2, 0) });
+        searchBar.Controls.Add(_cboLoai);
+        searchBar.Controls.Add(new Label { Text = "Ngày:", AutoSize = true, Margin = new Padding(6, 8, 2, 0) });
+        searchBar.Controls.Add(_dtpNgay);
+        searchBar.Controls.Add(new Label { Text = "Từ:", AutoSize = true, Margin = new Padding(6, 8, 2, 0) });
+        searchBar.Controls.Add(_txtGioBd);
+        searchBar.Controls.Add(new Label { Text = "Đến:", AutoSize = true, Margin = new Padding(6, 8, 2, 0) });
+        searchBar.Controls.Add(_txtGioKt);
+        searchBar.Controls.Add(btnFind);
+
+        var bookBar = new FlowLayoutPanel
+        {
+            Dock = DockStyle.Bottom,
+            AutoSize = true,
+            AutoSizeMode = AutoSizeMode.GrowAndShrink,
+            WrapContents = true,
+            Padding = new Padding(6, 4, 6, 6)
+        };
+        bookBar.Controls.Add(new Label { Text = "Khách:", AutoSize = true, Margin = new Padding(4, 8, 2, 0) });
+        bookBar.Controls.Add(_cboKhach);
+        bookBar.Controls.Add(new Label { Text = "Cọc:", AutoSize = true, Margin = new Padding(8, 8, 2, 0) });
+        bookBar.Controls.Add(_numCoc);
+        bookBar.Controls.Add(btnCreate);
 
         topPanel.Controls.Add(_gridAvail);
-        topPanel.Controls.Add(bar);
+        topPanel.Controls.Add(bookBar);
+        topPanel.Controls.Add(searchBar);
         split.Panel1.Controls.Add(topPanel);
 
         // Bottom: Danh sách đặt sân phân trang + chuyển trạng thái

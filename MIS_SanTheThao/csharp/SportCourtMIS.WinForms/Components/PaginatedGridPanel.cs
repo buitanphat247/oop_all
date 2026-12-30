@@ -17,7 +17,14 @@ public sealed class PaginatedGridPanel<T> : UserControl
     private readonly ComboBox _cboFilter = new() { DropDownStyle = ComboBoxStyle.DropDownList, Width = 145 };
     private readonly Label _lblPage = new() { AutoSize = true, Text = "Trang 1/1 (0 bản ghi)" };
     private readonly Label _lblEmpty = new() { Dock = DockStyle.Fill, TextAlign = ContentAlignment.MiddleCenter, Text = "Không có dữ liệu phù hợp.", Visible = false };
-    private readonly FlowLayoutPanel _customToolbar = new() { Dock = DockStyle.Top, AutoSize = true, Padding = new Padding(6, 4, 6, 4) };
+    private readonly FlowLayoutPanel _customToolbar = new()
+    {
+        Dock = DockStyle.Top,
+        AutoSize = true,
+        AutoSizeMode = AutoSizeMode.GrowAndShrink,
+        WrapContents = true,
+        Padding = new Padding(6, 4, 6, 4)
+    };
 
     private List<T> _allRows = [];
     private List<T> _filteredRows = [];
@@ -39,7 +46,14 @@ public sealed class PaginatedGridPanel<T> : UserControl
 
     private void BuildUi()
     {
-        var topSearch = new FlowLayoutPanel { Dock = DockStyle.Top, Height = 44, Padding = new Padding(6, 6, 6, 2) };
+        var topSearch = new FlowLayoutPanel
+        {
+            Dock = DockStyle.Top,
+            AutoSize = true,
+            AutoSizeMode = AutoSizeMode.GrowAndShrink,
+            WrapContents = true,
+            Padding = new Padding(6, 6, 6, 4)
+        };
         _cboFilter.Items.Add("Tất cả");
         _cboFilter.SelectedIndex = 0;
         _txtSearch.TextChanged += (_, _) => { _page = 1; ApplyFilter(); };
