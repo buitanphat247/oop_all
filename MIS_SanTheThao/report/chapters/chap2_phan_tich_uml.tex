@@ -1,0 +1,283 @@
+\chapter{PHÂN TÍCH VÀ THIẾT KẾ HỆ THỐNG (UML)}
+
+\section{Kiến trúc tổng thể Dual-Mode}
+Hệ thống áp dụng kiến trúc 3 tầng chuẩn mực kết hợp cơ chế \textbf{Dual-Mode Auto-Detect} ở tầng Client, cho phép chuyển đổi linh hoạt giữa môi trường sản xuất (SQL Server 2022) và môi trường trình diễn (JSON cục bộ):
+
+\begin{figure}[H]
+  \centering
+  \begin{tikzpicture}[
+    node distance=1.2cm and 1.8cm,
+    box/.style={rectangle, draw=PrimaryTeal, thick, rounded corners=4pt, fill=TealSoft!35, minimum width=4.2cm, minimum height=1.1cm, align=center, font=\small\bfseries},
+    sub/.style={rectangle, draw=SlateDark, rounded corners=3pt, fill=CodeBg, minimum width=4.0cm, minimum height=0.95cm, align=center, font=\footnotesize},
+    arr/.style={-{Stealth[length=2.5mm]}, thick, SlateDark}
+  ]
+    \node[box] (java) {Java Swing Desktop\\(FlatLaf + JFreeChart)};
+    \node[box, right=2.4cm of java] (csharp) {C\# WinForms Desktop\\(.NET 8 + GDI+ 60fps)};
+    \node[sub, below=1.4cm of $(java.south)!0.5!(csharp.south)$] (api) {Spring Boot 3.4 REST API (:8080)\\JWT + DataScopeGuard + 48 Endpoints};
+    \node[box, below=1.3cm of api] (sql) {Microsoft SQL Server 2022 (:1433)\\Database: SportCourtMIS (14 bảng)};
+    \node[sub, left=1.6cm of api] (demo) {Demo Mode JSON\\(4.078 bản ghi RAM)};
+
+    \draw[arr] (java.south) -- node[left, font=\scriptsize, align=right]{API Mode\\(Auto-detect)} (api.north west);
+    \draw[arr] (csharp.south) -- node[right, font=\scriptsize, align=left]{API Mode\\(Auto-detect)} (api.north east);
+    \draw[arr] (api) -- node[right, font=\scriptsize]{JDBC + JPA} (sql);
+    \draw[arr, dashed, PrimaryTeal] (java.west) -| node[above, pos=0.25, font=\scriptsize]{Fallback offline} (demo.north);
+    \draw[arr, dashed, PrimaryTeal] (csharp.south) |- ([yshift=4pt]demo.east) ;
+  \end{tikzpicture}
+  \caption{Sơ đồ kiến trúc tổng thể Dual-Mode của MIS Sân Thể thao}
+\end{figure}
+
+\section{Sơ đồ Use Case tổng quát và đặc tả}
+\begin{figure}[H]
+  \centering
+  \begin{tikzpicture}[
+    actor/.style={rectangle, draw=SlateDark, thick, rounded corners=2pt, fill=CodeBg, minimum width=2.1cm, minimum height=0.8cm, align=center, font=\small\bfseries},
+    uc/.style={ellipse, draw=PrimaryTeal, thick, fill=TealSoft!25, minimum width=3.6cm, minimum height=0.75cm, align=center, font=\footnotesize},
+    line/.style={-{Stealth[length=2mm]}, SlateDark}
+  ]
+    \node[actor] (kh) at (-5.2, 2.2) {Khách hàng};
+    \node[actor] (ql) at (-5.2, -0.5) {Quản lý cụm};
+    \node[actor] (ad) at (-5.2, -3.2) {Admin};
+
+    \draw[rounded corners=6pt, thick, gray] (-2.4, 4.2) rectangle (5.6, -4.4);
+    \node[font=\small\bfseries\color{PrimaryTeal}] at (1.6, 3.85) {HỆ THỐNG MIS SÂN THỂ THAO};
+
+    \node[uc] (u1) at (1.5, 3.0) {Đăng nhập \& Tự dò API/Demo};
+    \node[uc] (u2) at (1.5, 1.9) {Tìm sân trống \& Đặt sân};
+    \node[uc] (u3) at (1.5, 0.8) {Xác nhận / Check-in / Hoàn thành};
+    \node[uc] (u4) at (1.5, -0.3) {Cho thuê / Trả / Bồi thường dụng cụ};
+    \node[uc] (u5) at (1.5, -1.4) {Lập hóa đơn \& Thu tiền nhiều đợt};
+    \node[uc] (u6) at (1.5, -2.5) {Bảo trì sân \& Đăng thông báo};
+    \node[uc] (u7) at (1.5, -3.6) {Báo cáo MIS Q01--Q30 \& Phân quyền};
+
+    \draw[line] (kh.east) -- (u1.west);
+    \draw[line] (kh.east) -- (u2.west);
+    \draw[line] (kh.east) -- (u5.west);
+
+    \draw[line] (ql.east) -- (u1.west);
+    \draw[line] (ql.east) -- (u2.west);
+    \draw[line] (ql.east) -- (u3.west);
+    \draw[line] (ql.east) -- (u4.west);
+    \draw[line] (ql.east) -- (u5.west);
+    \draw[line] (ql.east) -- (u6.west);
+    \draw[line] (ql.east) -- (u7.west);
+
+    \draw[line] (ad.east) -- (u1.west);
+    \draw[line] (ad.east) -- (u6.west);
+    \draw[line] (ad.east) -- (u7.west);
+  \end{tikzpicture}
+  \caption{Sơ đồ Use Case tổng quát hệ thống MIS Sân Thể thao}
+\end{figure}
+
+\subsection{Đặc tả Use Case UC01: Tìm sân trống và Đặt sân chống trùng giờ}
+\begin{table}[H]
+  \centering
+  \caption{Đặc tả Use Case UC01 -- Đặt sân chống trùng giờ}
+  \begin{tabular}{|p{3.6cm}|p{10.6cm}|}
+    \hline
+    \textbf{Thuộc tính} & \textbf{Nội dung chi tiết} \\
+    \hline
+    Mã \& Tên Use Case & UC01 -- Tìm sân còn trống và Tạo phiếu đặt sân \\ \hline
+    Tác nhân chính & Quản lý cụm sân, Admin, Khách hàng \\ \hline
+    Tiền điều kiện & Người dùng đã đăng nhập; Cụm sân và Sân ở trạng thái \texttt{SanSang}. \\ \hline
+    Luồng sự kiện chính &
+      1. Chọn Cụm sân, Loại sân (\texttt{CauLong}/\texttt{Pickleball}), Ngày đặt và khung giờ (\texttt{GioBatDau}, \texttt{GioKetThuc}). \newline
+      2. Hệ thống lọc các sân mở cửa trong khung giờ đó và loại bỏ mọi sân có phiếu \texttt{DatSan} khác \texttt{Huy} bị giao thoa thời gian (\texttt{GioBatDau < @GioKetThuc AND GioKetThuc > @GioBatDau}). \newline
+      3. Người dùng chọn sân, chọn khách hàng, nhập tiền cọc và xác nhận đặt. \newline
+      4. Hệ thống tra cứu bảng \texttt{KhungGioGia} theo \texttt{NgayThuong}/\texttt{CuoiTuan} để tính \texttt{TienSan}, sinh mã \texttt{MaPhieuDat} duy nhất và lưu ở trạng thái \texttt{ChoXacNhan}. \\ \hline
+    Luồng ngoại lệ & Nếu khung giờ vừa bị người khác đặt trước khi bấm Lưu, Backend trả HTTP \texttt{409 Conflict} kèm thông báo tiếng Việt, không tạo phiếu trùng. \\ \hline
+    Hậu điều kiện & Phiếu đặt sân được lưu vào \texttt{DatSan} và hiển thị ngay trên bảng danh sách. \\
+    \hline
+  \end{tabular}
+\end{table}
+
+\subsection{Đặc tả Use Case UC02: Cho thuê và Trả/Bồi thường dụng cụ}
+\begin{table}[H]
+  \centering
+  \caption{Đặc tả Use Case UC02 -- Cho thuê và Xử lý dụng cụ hư hỏng}
+  \begin{tabular}{|p{3.6cm}|p{10.6cm}|}
+    \hline
+    \textbf{Thuộc tính} & \textbf{Nội dung chi tiết} \\
+    \hline
+    Mã \& Tên Use Case & UC02 -- Thuê dụng cụ theo phiếu đặt và Hoàn trả/Bồi thường \\ \hline
+    Tác nhân chính & Quản lý cụm sân, Admin \\ \hline
+    Luồng sự kiện chính &
+      1. Chọn dụng cụ trong kho và phiếu đặt sân còn hiệu lực (\texttt{ChoXacNhan}/\texttt{DaXacNhan}/\texttt{DangChoi}). \newline
+      2. Hệ thống kiểm tra \texttt{SoLuongKhaDung >= SoLuongThue}. Nếu hợp lệ, trừ tồn kho khả dụng và tạo bản ghi \texttt{ThueDungCu} với trạng thái \texttt{DangThue}. \newline
+      3. Khi khách trả: nếu nguyên vẹn (\texttt{DaTra}), hệ thống cộng hoàn lại \texttt{SoLuongKhaDung}; nếu hư hỏng/mất (\texttt{HuHong}), không hoàn tồn khả dụng và ghi nhận chi phí bồi thường theo \texttt{GiaBoiThuong}. \\ \hline
+    Luồng ngoại lệ & Nếu số lượng thuê vượt \texttt{SoLuongKhaDung}, hệ thống từ chối và cảnh báo tồn kho không đủ. \\
+    \hline
+  \end{tabular}
+\end{table}
+
+\section{Sơ đồ Sequence Diagram các luồng nghiệp vụ trọng tâm}
+
+\subsection{Sequence Diagram 1: Đăng nhập \& Tự động nhận diện API / Demo Mode}
+\begin{figure}[H]
+  \centering
+  \begin{tikzpicture}[font=\footnotesize]
+    \def\xa{0} \def\xb{3.4} \def\xc{7.2} \def\xd{11.0}
+    \node[draw, fill=CodeBg, minimum width=2cm, minimum height=0.6cm] (a) at (\xa,0) {Người dùng};
+    \node[draw, fill=TealSoft!40, minimum width=2.4cm, minimum height=0.6cm] (b) at (\xb,0) {Login UI};
+    \node[draw, fill=CodeBg, minimum width=2.4cm, minimum height=0.6cm] (c) at (\xc,0) {Spring Boot API};
+    \node[draw, fill=CodeBg, minimum width=2.4cm, minimum height=0.6cm] (d) at (\xd,0) {Demo JSON};
+
+    \draw[dashed, gray] (\xa,-0.3) -- (\xa,-6.4);
+    \draw[dashed, gray] (\xb,-0.3) -- (\xb,-6.4);
+    \draw[dashed, gray] (\xc,-0.3) -- (\xc,-6.4);
+    \draw[dashed, gray] (\xd,-0.3) -- (\xd,-6.4);
+
+    \draw[-{Stealth}] (\xa,-0.9) -- node[above]{\scriptsize 1. Mở ứng dụng} (\xb,-0.9);
+    \draw[-{Stealth}] (\xb,-1.6) -- node[above]{\scriptsize 2. GET /api/health (timeout 3s)} (\xc,-1.6);
+    \draw[dashed, -{Stealth}] (\xc,-2.3) -- node[above]{\scriptsize 3a. HTTP 200 UP $\rightarrow$ chọn API Mode} (\xb,-2.3);
+    \draw[dashed, -{Stealth}, PrimaryTeal] (\xb,-3.0) -- node[above]{\scriptsize 3b. Timeout/Lỗi $\rightarrow$ fallback Demo Mode} (\xd,-3.0);
+
+    \draw[-{Stealth}] (\xa,-3.9) -- node[above]{\scriptsize 4. Nhập tài khoản \& Đăng nhập} (\xb,-3.9);
+    \draw[-{Stealth}] (\xb,-4.6) -- node[above]{\scriptsize 5. POST /api/auth/login (nếu API Mode)} (\xc,-4.6);
+    \draw[dashed, -{Stealth}] (\xc,-5.3) -- node[above]{\scriptsize 6. Trả JWT Token + VaiTro} (\xb,-5.3);
+    \draw[-{Stealth}] (\xb,-6.0) -- node[above]{\scriptsize 7. Mở MainFrame / MainForm} (\xa,-6.0);
+  \end{tikzpicture}
+  \caption{Sequence Diagram: Đăng nhập và Auto-Detect API/Demo Mode}
+\end{figure}
+
+\subsection{Sequence Diagram 2: Tìm sân trống và Đặt sân chống trùng giờ}
+\begin{figure}[H]
+  \centering
+  \begin{tikzpicture}[font=\footnotesize]
+    \def\xa{0} \def\xb{3.2} \def\xc{7.0} \def\xd{10.8}
+    \node[draw, fill=CodeBg, minimum width=2cm, minimum height=0.6cm] at (\xa,0) {Nhân viên};
+    \node[draw, fill=TealSoft!40, minimum width=2.3cm, minimum height=0.6cm] at (\xb,0) {DatSan View};
+    \node[draw, fill=CodeBg, minimum width=2.4cm, minimum height=0.6cm] at (\xc,0) {DatSanService};
+    \node[draw, fill=CodeBg, minimum width=2.4cm, minimum height=0.6cm] at (\xd,0) {SQL Server};
+
+    \draw[dashed, gray] (\xa,-0.3) -- (\xa,-6.8);
+    \draw[dashed, gray] (\xb,-0.3) -- (\xb,-6.8);
+    \draw[dashed, gray] (\xc,-0.3) -- (\xc,-6.8);
+    \draw[dashed, gray] (\xd,-0.3) -- (\xd,-6.8);
+
+    \draw[-{Stealth}] (\xa,-1.0) -- node[above]{\scriptsize 1. Chọn ngày, giờ, cụm} (\xb,-1.0);
+    \draw[-{Stealth}] (\xb,-1.7) -- node[above]{\scriptsize 2. GET /api/dat-san/san-trong} (\xc,-1.7);
+    \draw[-{Stealth}] (\xc,-2.3) -- node[above]{\scriptsize 3. Truy vấn sân không trùng giờ} (\xd,-2.3);
+    \draw[dashed, -{Stealth}] (\xd,-2.9) -- node[above]{\scriptsize 4. Danh sách sân trống} (\xb,-2.9);
+
+    \draw[-{Stealth}] (\xa,-3.7) -- node[above]{\scriptsize 5. Chọn sân + cọc $\rightarrow$ Tạo phiếu} (\xb,-3.7);
+    \draw[-{Stealth}] (\xb,-4.4) -- node[above]{\scriptsize 6. POST /api/dat-san} (\xc,-4.4);
+    \draw[-{Stealth}] (\xc,-5.1) -- node[above]{\scriptsize 7. Kiểm tra trùng + tính giá KhungGioGia} (\xd,-5.1);
+    \draw[dashed, -{Stealth}] (\xd,-5.8) -- node[above]{\scriptsize 8. INSERT DatSan (ChoXacNhan)} (\xc,-5.8);
+    \draw[dashed, -{Stealth}] (\xc,-6.4) -- node[above]{\scriptsize 9. HTTP 201 + DatSanDto} (\xb,-6.4);
+  \end{tikzpicture}
+  \caption{Sequence Diagram: Tìm sân trống và Tạo phiếu đặt sân chống trùng lịch}
+\end{figure}
+
+\subsection{Sequence Diagram 3: Thuê, Trả dụng cụ và Lập hóa đơn thanh toán nhiều đợt}
+\begin{figure}[H]
+  \centering
+  \begin{tikzpicture}[font=\footnotesize]
+    \def\xa{0} \def\xb{3.4} \def\xc{7.2} \def\xd{11.0}
+    \node[draw, fill=CodeBg, minimum width=2cm, minimum height=0.6cm] at (\xa,0) {Quản lý};
+    \node[draw, fill=TealSoft!40, minimum width=2.4cm, minimum height=0.6cm] at (\xb,0) {DungCu/HoaDon UI};
+    \node[draw, fill=CodeBg, minimum width=2.4cm, minimum height=0.6cm] at (\xc,0) {Service Layer};
+    \node[draw, fill=CodeBg, minimum width=2.3cm, minimum height=0.6cm] at (\xd,0) {SQL Server};
+
+    \draw[dashed, gray] (\xa,-0.3) -- (\xa,-6.8);
+    \draw[dashed, gray] (\xb,-0.3) -- (\xb,-6.8);
+    \draw[dashed, gray] (\xc,-0.3) -- (\xc,-6.8);
+    \draw[dashed, gray] (\xd,-0.3) -- (\xd,-6.8);
+
+    \draw[-{Stealth}] (\xa,-1.0) -- node[above]{\scriptsize 1. Thuê dụng cụ theo MaDatSan} (\xb,-1.0);
+    \draw[-{Stealth}] (\xb,-1.7) -- node[above]{\scriptsize 2. Trừ SoLuongKhaDung, lưu ThueDungCu} (\xc,-1.7);
+    \draw[-{Stealth}] (\xa,-2.5) -- node[above]{\scriptsize 3. Trả dụng cụ (DaTra / HuHong)} (\xb,-2.5);
+    \draw[-{Stealth}] (\xb,-3.2) -- node[above]{\scriptsize 4. Hoàn kho hoặc ghi nhận bồi thường} (\xd,-3.2);
+    \draw[-{Stealth}] (\xa,-4.1) -- node[above]{\scriptsize 5. Lập hóa đơn từ phiếu đặt} (\xb,-4.1);
+    \draw[-{Stealth}] (\xb,-4.8) -- node[above]{\scriptsize 6. Tổng hợp TienSan + Thue + BoiThuong} (\xc,-4.8);
+    \draw[-{Stealth}] (\xc,-5.5) -- node[above]{\scriptsize 7. Đối trừ TienCoc (ThanhToan đợt 1)} (\xd,-5.5);
+    \draw[-{Stealth}] (\xa,-6.3) -- node[above]{\scriptsize 8. Thu phần còn lại ($\le$ ConNo)} (\xb,-6.3);
+  \end{tikzpicture}
+  \caption{Sequence Diagram: Thuê/Trả dụng cụ, Lập hóa đơn và Thanh toán nhiều đợt}
+\end{figure}
+
+\section{Sơ đồ trạng thái nghiệp vụ (State Machine)}
+\begin{figure}[H]
+  \centering
+  \begin{tikzpicture}[
+    node distance=1.4cm and 1.8cm,
+    st/.style={rectangle, draw=PrimaryTeal, thick, rounded corners=6pt, fill=TealSoft!30, minimum width=2.4cm, minimum height=0.8cm, font=\small\bfseries},
+    arr/.style={-{Stealth[length=2.3mm]}, thick, SlateDark}
+  ]
+    \node[st] (c1) {ChoXacNhan};
+    \node[st, right=of c1] (c2) {DaXacNhan};
+    \node[st, right=of c2] (c3) {DangChoi};
+    \node[st, right=of c3] (c4) {HoanThanh};
+    \node[st, below=1.1cm of c2, draw=black, fill=CodeBg] (huy) {Huy};
+
+    \draw[arr] (c1) -- node[above]{\scriptsize Xác nhận} (c2);
+    \draw[arr] (c2) -- node[above]{\scriptsize Check-in} (c3);
+    \draw[arr] (c3) -- node[above]{\scriptsize Kết thúc} (c4);
+    \draw[arr] (c1) |- node[left, pos=0.3]{\scriptsize Hủy} (huy);
+    \draw[arr] (c2) -- node[right]{\scriptsize Hủy} (huy);
+  \end{tikzpicture}
+  \caption{Sơ đồ chuyển trạng thái hợp lệ của phiếu đặt sân (\texttt{DatSan})}
+\end{figure}
+
+\subsection{Sequence Diagram 4: Kiểm soát phân quyền và phạm vi cụm sân (\texttt{DataScopeGuard})}
+\begin{figure}[H]
+  \centering
+  \begin{tikzpicture}[font=\footnotesize]
+    \def\xa{0} \def\xb{3.4} \def\xc{7.2} \def\xd{11.0}
+    \node[draw, fill=CodeBg, minimum width=2cm, minimum height=0.6cm] at (\xa,0) {Quản lý};
+    \node[draw, fill=TealSoft!40, minimum width=2.4cm, minimum height=0.6cm] at (\xb,0) {JwtAuthFilter};
+    \node[draw, fill=CodeBg, minimum width=2.4cm, minimum height=0.6cm] at (\xc,0) {DataScopeGuard};
+    \node[draw, fill=CodeBg, minimum width=2.3cm, minimum height=0.6cm] at (\xd,0) {CatalogService};
+
+    \draw[dashed, gray] (\xa,-0.3) -- (\xa,-5.4);
+    \draw[dashed, gray] (\xb,-0.3) -- (\xb,-5.4);
+    \draw[dashed, gray] (\xc,-0.3) -- (\xc,-5.4);
+    \draw[dashed, gray] (\xd,-0.3) -- (\xd,-5.4);
+
+    \draw[-{Stealth}] (\xa,-1.0) -- node[above]{\scriptsize 1. PUT /api/san/55 (Bearer JWT)} (\xb,-1.0);
+    \draw[-{Stealth}] (\xb,-1.7) -- node[above]{\scriptsize 2. Giải mã UserPrincipal + Role} (\xc,-1.7);
+    \draw[-{Stealth}] (\xc,-2.4) -- node[above]{\scriptsize 3. Kiểm tra MaQuanLy của CumSan} (\xd,-2.4);
+    \draw[dashed, -{Stealth}] (\xd,-3.2) -- node[above]{\scriptsize 4a. Đúng cụm phụ trách $\rightarrow$ Cho phép} (\xa,-3.2);
+    \draw[dashed, -{Stealth}, black] (\xc,-4.2) -- node[above]{\scriptsize 4b. Khác cụm $\rightarrow$ HTTP 403 Forbidden} (\xa,-4.2);
+  \end{tikzpicture}
+  \caption{Sequence Diagram: Kiểm soát phạm vi dữ liệu theo vai trò (\texttt{DataScopeGuard})}
+\end{figure}
+
+\subsection{Sequence Diagram 5: Tiếp nhận, xử lý bảo trì và phát hành thông báo}
+\begin{figure}[H]
+  \centering
+  \begin{tikzpicture}[font=\footnotesize]
+    \def\xa{0} \def\xb{3.4} \def\xc{7.2} \def\xd{11.0}
+    \node[draw, fill=CodeBg, minimum width=2cm, minimum height=0.6cm] at (\xa,0) {Quản lý};
+    \node[draw, fill=TealSoft!40, minimum width=2.4cm, minimum height=0.6cm] at (\xb,0) {BaoTri UI};
+    \node[draw, fill=CodeBg, minimum width=2.4cm, minimum height=0.6cm] at (\xc,0) {OperationsService};
+    \node[draw, fill=CodeBg, minimum width=2.3cm, minimum height=0.6cm] at (\xd,0) {SQL Server};
+
+    \draw[dashed, gray] (\xa,-0.3) -- (\xa,-5.6);
+    \draw[dashed, gray] (\xb,-0.3) -- (\xb,-5.6);
+    \draw[dashed, gray] (\xc,-0.3) -- (\xc,-5.6);
+    \draw[dashed, gray] (\xd,-0.3) -- (\xd,-5.6);
+
+    \draw[-{Stealth}] (\xa,-1.0) -- node[above]{\scriptsize 1. Báo hỏng sân (Mức ưu tiên 1--3)} (\xb,-1.0);
+    \draw[-{Stealth}] (\xb,-1.7) -- node[above]{\scriptsize 2. POST /api/bao-tri} (\xc,-1.7);
+    \draw[-{Stealth}] (\xc,-2.4) -- node[above]{\scriptsize 3. INSERT BaoTriSan (Moi) + Đổi sân sang BaoTri} (\xd,-2.4);
+    \draw[-{Stealth}] (\xa,-3.3) -- node[above]{\scriptsize 4. Hoàn tất bảo trì + nhập ChiPhi} (\xb,-3.3);
+    \draw[-{Stealth}] (\xb,-4.1) -- node[above]{\scriptsize 5. PATCH /api/bao-tri/\{id\} (HoanTat)} (\xc,-4.1);
+    \draw[-{Stealth}] (\xc,-4.9) -- node[above]{\scriptsize 6. Cập nhật ChiPhi + Khôi phục sân SanSang} (\xd,-4.9);
+  \end{tikzpicture}
+  \caption{Sequence Diagram: Quy trình tiếp nhận và hoàn tất bảo trì sân}
+\end{figure}
+
+\section{Đặc tả Use Case bổ sung (UC03--UC05)}
+\begin{table}[H]
+  \centering
+  \caption{Đặc tả Use Case UC03, UC04 và UC05}
+  \begin{tabular}{|p{2.4cm}|p{3.4cm}|p{8.4cm}|}
+    \hline
+    \textbf{Mã UC} & \textbf{Tên Use Case} & \textbf{Mô tả luồng xử lý và ràng buộc chính} \\
+    \hline
+    UC03 & Lập hóa đơn \& Thanh toán nhiều đợt & Gom tiền sân + tiền thuê dụng cụ + tiền bồi thường hư hỏng; tự động đối trừ tiền cọc đợt 1; cho phép thu bổ sung nhiều lần qua nhiều phương thức với điều kiện \texttt{SoTienThu <= ConNo}. \\ \hline
+    UC04 & Quản lý khung giờ bảng giá & Cấu hình đơn giá theo cụm sân, loại sân (\texttt{CauLong}/\texttt{Pickleball}), loại ngày (\texttt{NgayThuong}/\texttt{CuoiTuan}), kiểm tra \texttt{GioBatDau < GioKetThuc} và \texttt{DonGiaGio > 0}. \\ \hline
+    UC05 & Báo cáo thống kê MIS Q01--Q30 & Tổng hợp doanh thu thực thu 12 tháng, công nợ quá hạn, top sân/dụng cụ, chi phí bảo trì theo khoảng thời gian và xuất ra CSV / Excel XML. \\
+    \hline
+  \end{tabular}
+\end{table}

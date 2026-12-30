@@ -1,0 +1,18 @@
+\chapter{KẾT LUẬN VÀ HƯỚNG PHÁT TRIỂN}
+
+\section{Kết quả đạt được}
+Sau quá trình phân tích, thiết kế, cài đặt và kiểm thử, nhóm đã hoàn thành trọn vẹn hệ thống \textbf{MIS Quản lý Cụm Sân Thể thao (Cầu lông / Pickleball) \& Cho thuê Dụng cụ} đáp ứng đầy đủ các yêu cầu đề ra:
+\begin{itemize}
+  \item Chuẩn hóa cơ sở dữ liệu \textbf{14 thực thể} trên SQL Server 2022 với \textbf{4.078 bản ghi} nhất quán, không trùng lịch đặt, không sai lệch công nợ.
+  \item Triển khai đầy đủ \textbf{30 truy vấn T-SQL (Q01--Q30)} phục vụ thống kê điều hành và tích hợp trực tiếp vào tầng ứng dụng.
+  \item Xây dựng \textbf{Spring Boot REST API} (48 endpoint) bảo mật JWT, kiểm soát phạm vi dữ liệu theo cụm sân (\texttt{DataScopeGuard}) và đóng gói hoàn chỉnh bằng Docker Compose.
+  \item Hoàn thiện song song hai ứng dụng Desktop \textbf{Java Swing} và \textbf{C\# WinForms} với giao diện hiện đại, phân trang 100 dòng/trang, biểu đồ động 60fps, tự động dò API Mode / Demo Mode.
+\end{itemize}
+
+\section{Hạn chế và hướng phát triển tiếp theo}
+Bên cạnh các kết quả đạt được, hệ thống vẫn có thể mở rộng thêm trong tương lai:
+\begin{enumerate}
+  \item Tích hợp cổng thanh toán trực tuyến VietQR / MoMo / VNPay để tự động đối soát biên lai khi khách chuyển khoản.
+  \item Phát triển ứng dụng di động (Flutter hoặc React Native) cho phép khách hàng tự quét mã QR check-in tại sân và nhận thông báo đẩy.
+  \item Bổ sung mô-đun dự báo nhu cầu đặt sân theo khung giờ vàng bằng thuật toán học máy từ dữ liệu lịch sử 12 tháng.
+\end{enumerate}

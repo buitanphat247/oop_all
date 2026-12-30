@@ -1,0 +1,78 @@
+\chapter{THIẾT KẾ VÀ CÀI ĐẶT SPRING BOOT BACKEND (48 REST API)}
+
+\section{Tổ chức mã nguồn theo kiến trúc phân lớp OOP}
+Tầng Backend được xây dựng bằng \textbf{Java 21 + Spring Boot 3.4.3} gồm \textbf{78 tệp mã nguồn} nằm trong \texttt{MIS\_SanTheThao/java/src/main/java/vn/sport/mis/}:
+\begin{itemize}
+  \item \texttt{entity/} \& \texttt{entity/enums/}: Ánh xạ ORM 14 thực thể SQL Server bằng JPA Annotations kèm bộ chuyển đổi Enum (\texttt{DbEnumConverters}).
+  \item \texttt{repository/}: 15 Spring Data JPA Repository, trong đó \texttt{BaoCaoRepository} cung cấp các truy vấn thống kê MIS.
+  \item \texttt{service/}: 6 lớp Service chứa toàn bộ quy tắc nghiệp vụ (\texttt{AuthService}, \texttt{CatalogService}, \texttt{DatSanService}, \texttt{DungCuService}, \texttt{HoaDonThanhToanService}, \texttt{OperationsAndReportService}).
+  \item \texttt{security/}: Xác thực JWT (\texttt{JwtTokenProvider}, \texttt{JwtAuthFilter}) và kiểm soát phạm vi dữ liệu theo cụm sân (\texttt{DataScopeGuard}).
+  \item \texttt{controller/}: 6 REST Controller phơi bày \textbf{48 endpoint} chuẩn RESTful JSON.
+  \item \texttt{exception/}: Bắt và chuẩn hóa lỗi nghiệp vụ (\texttt{BusinessException}, \texttt{ConflictException}, \texttt{ForbiddenException}, \texttt{ResourceNotFoundException}) qua \texttt{GlobalExceptionHandler}.
+\end{itemize}
+
+\section{Danh mục các nhóm REST API}
+\begin{longtable}{|p{2.4cm}|p{4.8cm}|p{7.0cm}|}
+  \caption{Tổng hợp các nhóm REST API của Spring Boot Backend} \\
+  \hline
+  \textbf{Controller} & \textbf{Đường dẫn gốc} & \textbf{Chức năng chính} \\
+  \hline
+  \endfirsthead
+  \hline
+  \textbf{Controller} & \textbf{Đường dẫn gốc} & \textbf{Chức năng chính} \\
+  \hline
+  \endhead
+  \texttt{AuthController} & \texttt{/api/auth}, \texttt{/api/users} & Đăng nhập JWT, đổi mật khẩu, quản lý tài khoản, khóa/mở tài khoản, danh sách vai trò. \\ \hline
+  \texttt{CatalogController} & \texttt{/api/cum-san}, \texttt{/api/san}, \texttt{/api/khung-gio}, \texttt{/api/khach-hang} & CRUD cụm sân, sân thể thao, khung giờ bảng giá, khách hàng (kiểm tra ràng buộc xóa). \\ \hline
+  \texttt{DatSanController} & \texttt{/api/dat-san} & Tìm sân trống theo ngày/giờ, tạo phiếu đặt chống trùng, xác nhận, check-in, hoàn thành, hủy phiếu. \\ \hline
+  \texttt{DungCuController} & \texttt{/api/dung-cu}, \texttt{/api/thue-dung-cu} & Quản lý kho dụng cụ, cho thuê theo phiếu đặt, xác nhận trả nguyên vẹn hoặc hư hỏng bồi thường. \\ \hline
+  \texttt{HoaDonThanhToan} & \texttt{/api/hoa-don} & Tạo hóa đơn tự động từ phiếu đặt, đối trừ tiền cọc, xem chi tiết khoản thu, thu tiền nhiều đợt. \\ \hline
+  \texttt{OperationsReport} & \texttt{/api/bao-tri}, \texttt{/api/thong-bao}, \texttt{/api/bao-cao}, \texttt{/api/health} & Báo cáo \& xử lý bảo trì, đăng thông báo, Dashboard KPI và xuất số liệu \texttt{Q01--Q30}. \\
+  \hline
+\end{longtable}
+
+\section{Cài đặt các quy tắc nghiệp vụ cốt lõi}
+\subsection{Chống đặt sân trùng giờ và tính giá theo khung giờ}
+Trong \texttt{DatSanService}, thao tác tạo phiếu đặt sân được đánh dấu \texttt{@Transactional} để đảm bảo tính nguyên tử. Hệ thống kiểm tra tồn tại giao thoa thời gian:
+\begin{Verbatim}
+boolean conflict = datSanRepository.existsOverlappingBooking(
+    san.getMaSan(), req.ngayDat(), req.gioBatDau(), req.gioKetThuc());
+if (conflict) {
+    throw new ConflictException(
+        "Sân " + san.getMaSoSan() + " đã có lịch đặt trong khung giờ này.");
+}
+\end{Verbatim}
+Sau khi xác nhận không trùng giờ, hệ thống xác định ngày đặt thuộc \texttt{CuoiTuan} (Thứ 7, Chủ nhật) hay \texttt{NgayThuong}, tra cứu \texttt{KhungGioGia} phù hợp theo cụm sân và loại sân để tính \texttt{TienSan} theo số phút sử dụng thực tế; nếu chưa cấu hình khung giờ riêng sẽ dùng \texttt{GiaCoBan} của sân.
+
+\subsection{Tạo hóa đơn tự động và thanh toán nhiều đợt}
+Trong \texttt{HoaDonThanhToanService}, khi lập hóa đơn cho một phiếu đặt sân:
+\begin{enumerate}
+  \item Sinh khoản thu \texttt{TienSan} từ giá trị phiếu đặt.
+  \item Tự động gom toàn bộ phiếu \texttt{ThueDungCu} gắn với \texttt{MaDatSan}: cộng khoản \texttt{ThueDungCu} và nếu có bản ghi trạng thái \texttt{HuHong} thì cộng thêm khoản \texttt{BoiThuongHuHong} theo đơn giá \texttt{GiaBoiThuong}.
+  \item Nếu khách đã đóng \texttt{TienCoc > 0}, tự động sinh bản ghi \texttt{ThanhToan} đợt 1 để đối trừ cọc.
+  \item Mỗi lần thu tiền bổ sung tiếp theo đều kiểm tra \texttt{SoTienThu <= ConNo}, tuyệt đối không cho phép thanh toán vượt công nợ.
+\end{enumerate}
+
+\subsection{Kiểm soát phạm vi dữ liệu (\texttt{DataScopeGuard})}
+\texttt{DataScopeGuard} không chỉ ẩn nút trên giao diện mà kiểm tra trực tiếp ở tầng Service đối với mọi yêu cầu thay đổi dữ liệu:
+\begin{itemize}
+  \item \texttt{Admin}: toàn quyền trên mọi cụm sân.
+  \item \texttt{QuanLy}: chỉ được thao tác dữ liệu thuộc cụm sân mà mình làm \texttt{MaQuanLy}; nếu cố truy cập cụm sân khác qua API trực tiếp sẽ nhận HTTP \texttt{403 Forbidden}.
+  \item \texttt{KhachHang}: chỉ xem được lịch đặt, hóa đơn và thông báo của chính mình.
+\end{itemize}
+
+\section{Mã nguồn cài đặt các Service nghiệp vụ trọng tâm}
+\noindent\textbf{1. \texttt{DatSanService.java} -- Đặt sân chống trùng giờ và tính giá khung giờ:}
+\VerbatimInput{.wrapped/DatSanService.java}
+
+\noindent\textbf{2. \texttt{HoaDonThanhToanService.java} -- Lập hóa đơn tự động và thanh toán nhiều đợt:}
+\VerbatimInput{.wrapped/HoaDonThanhToanService.java}
+
+\noindent\textbf{3. \texttt{DataScopeGuard.java} -- Kiểm soát phạm vi dữ liệu theo vai trò:}
+\VerbatimInput{.wrapped/DataScopeGuard.java}
+
+\noindent\textbf{4. \texttt{DungCuService.java} -- Quản lý kho, cho thuê và bồi thường hư hỏng:}
+\VerbatimInput{.wrapped/DungCuService.java}
+
+\noindent\textbf{5. \texttt{OperationsAndReportService.java} -- Bảo trì, thông báo và thống kê MIS:}
+\VerbatimInput{.wrapped/OperationsAndReportService.java}

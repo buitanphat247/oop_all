@@ -1,0 +1,103 @@
+\chapter{ỨNG DỤNG DESKTOP: JAVA SWING VÀ C\# WINFORMS}
+
+\section{Kiến trúc OOP và đồng bộ trải nghiệm hai nền tảng}
+Cả hai ứng dụng Desktop đều được tổ chức tách lớp rõ ràng (Repository Pattern + Service Layer + UI Views/Dialogs), dùng chung bộ quy tắc nghiệp vụ và dữ liệu:
+
+\begin{table}[H]
+  \centering
+  \caption{Đối chiếu cấu trúc kiến trúc giữa Java Swing và C\# WinForms}
+  \begin{tabular}{|p{3.4cm}|p{5.4cm}|p{5.4cm}|}
+    \hline
+    \textbf{Thành phần} & \textbf{Java Swing (32 tệp .java)} & \textbf{C\# WinForms (.NET 8, 29 tệp .cs)} \\
+    \hline
+    Look \& Feel / Theme & FlatLaf 3.5.4 (Light-only, \texttt{ThemeManager}) & WinForms Custom (\texttt{UiTheme}, \texttt{ThemeManager}) \\ \hline
+    Điều hướng & \texttt{MainFrame} + nút ẩn/hiện Sidebar & \texttt{MainForm} + nút ẩn/hiện Sidebar \\ \hline
+    Bảng dữ liệu & \texttt{PaginatedTablePanel} (100 dòng/trang) & \texttt{PaginatedGridPanel} (100 dòng/trang) \\ \hline
+    Biểu đồ & \texttt{SportChartFactory} (JFreeChart 1.5.5, 60fps) & \texttt{ChartCanvasPanel} (GDI+ custom, 60fps) \\ \hline
+    Hộp thoại & \texttt{EntityDialogs} (Inline Red Validation) & \texttt{SportDialogs} (Inline Red Validation) \\ \hline
+    Nạp dữ liệu & Preload RAM khi mở app + \texttt{SwingWorker} & \texttt{Task.Run(Preload)} + \texttt{async/await} \\ \hline
+    Auto-Detect Mode & Tự ping \texttt{:8080}, fallback Demo JSON & Tự ping \texttt{:8080}, fallback Demo JSON \\
+    \hline
+  \end{tabular}
+\end{table}
+
+\section{Minh họa giao diện thực tế từng phân hệ}
+
+\subsection{Màn hình Đăng nhập và Tự động nhận diện chế độ}
+Màn hình đăng nhập hỗ trợ chọn hoặc tự động nhận diện **API Mode** (khi `http://localhost:8080` hoạt động) và **Demo Mode** (khi chạy offline), kèm các nút điền nhanh tài khoản mẫu theo 3 vai trò.
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=0.72\textwidth]{../screenshots/01_login_light.png}
+  \caption{Màn hình Đăng nhập thực tế của hệ thống}
+\end{figure}
+
+\subsection{Dashboard tổng quan và 4 biểu đồ động 60fps}
+Dashboard hiển thị 12 thẻ KPI thời gian thực (tổng cụm sân, tổng sân, sân trống, sân đang dùng, sân bảo trì, lượt đặt hôm nay, số khách hàng, dụng cụ đang thuê, doanh thu ngày, doanh thu tháng, tổng công nợ, tỷ lệ sử dụng sân) cùng 4 biểu đồ cột bo góc, đường cong mượt và biểu đồ Donut.
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=0.92\textwidth]{../screenshots/02_dashboard_light_1366x768.png}
+  \caption{Dashboard tổng quan với 12 KPI và 4 biểu đồ trực quan}
+\end{figure}
+
+\subsection{Tìm sân trống, Đặt sân chống trùng lịch và Lịch sân}
+Phân hệ Đặt sân tách riêng thanh tìm kiếm sân trống (theo Cụm, Loại sân, Ngày, Khung giờ) và thanh tạo phiếu (Khách hàng, Tiền cọc), kết hợp bảng danh sách phiếu phân trang 100 dòng/trang với đầy đủ thao tác Xác nhận, Check-in, Hoàn thành, Hủy đặt và Lập hóa đơn.
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=0.92\textwidth]{../screenshots/03_dat_san_lich_trong.png}
+  \caption{Giao diện Tìm sân trống, Đặt sân và Quản lý danh sách đặt sân}
+\end{figure}
+
+\subsection{Quản lý Cụm sân, Sân thể thao và Khung giờ bảng giá}
+Cho phép thêm, sửa (kể cả bằng thao tác double-click trực tiếp trên dòng), xóa mềm, tìm kiếm, lọc trạng thái và xuất CSV/Excel. Toàn bộ hộp thoại nhập liệu áp dụng kiểm tra lỗi tại chỗ (viền/banner đỏ, không đóng form khi dữ liệu rỗng hoặc sai định dạng).
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=0.92\textwidth]{../screenshots/04_cum_san_bang_gia.png}
+  \caption{Giao diện Quản lý Cụm sân, Sân thể thao và Khung giờ giá}
+\end{figure}
+
+\subsection{Quản lý Kho dụng cụ, Cho thuê và Xử lý hư hỏng}
+Theo dõi tồn kho khả dụng trên tổng số lượng, cho thuê trực tiếp theo phiếu đặt sân đang hiệu lực, xác nhận trả nguyên vẹn hoặc ghi nhận hư hỏng để tự động tính phí bồi thường vào hóa đơn.
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=0.92\textwidth]{../screenshots/05_dung_cu_cho_thue.png}
+  \caption{Giao diện Kho dụng cụ và Theo dõi Thuê/Trả/Hư hỏng}
+\end{figure}
+
+\subsection{Quản lý Hóa đơn, Chi tiết khoản thu và Thanh toán nhiều đợt}
+Hiển thị danh sách hóa đơn kèm số tiền đã thu, công nợ còn lại, xem chi tiết từng khoản thu/biên lai thanh toán và ghi nhận thanh toán bổ sung qua nhiều phương thức.
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=0.92\textwidth]{../screenshots/06_hoa_don_thanh_toan.png}
+  \caption{Giao diện Quản lý Hóa đơn và Thanh toán nhiều đợt}
+\end{figure}
+
+\subsection{Báo cáo thống kê MIS, Tài khoản và Phân quyền}
+Tổng hợp biểu đồ thực thu 12 tháng, top dụng cụ được thuê nhiều nhất, danh sách tài khoản (khóa/mở khóa) và ma trận phân quyền 3 vai trò.
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=0.92\textwidth]{../screenshots/07_bao_cao_thong_ke.png}
+  \caption{Giao diện Báo cáo thống kê MIS và Phân quyền}
+\end{figure}
+
+\section{Mã nguồn các thành phần giao diện và biểu đồ tiêu biểu}
+\noindent\textbf{1. \texttt{MainFrame.java} -- Khung giao diện chính Java Swing:}
+\VerbatimInput{.wrapped/MainFrame.java}
+
+\noindent\textbf{2. \texttt{ChartCanvasPanel.cs} -- Biểu đồ GDI+ 60fps trên C\# WinForms:}
+\VerbatimInput{.wrapped/ChartCanvasPanel.cs}
+
+\noindent\textbf{3. \texttt{PaginatedGridPanel.cs} -- Bảng phân trang 100 dòng/trang trên C\# WinForms:}
+\VerbatimInput{.wrapped/PaginatedGridPanel.cs}
+
+\noindent\textbf{4. \texttt{SportChartFactory.java} -- Biểu đồ JFreeChart 60fps trên Java Swing:}
+\VerbatimInput{.wrapped/SportChartFactory.java}
+
+\noindent\textbf{5. \texttt{SportDialogs.cs} -- Hộp thoại CRUD Inline Red Validation trên C\# WinForms:}
+\VerbatimInput{.wrapped/SportDialogs.cs}

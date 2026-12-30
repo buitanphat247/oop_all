@@ -1,0 +1,178 @@
+\chapter{THIẾT KẾ CƠ SỞ DỮ LIỆU SQL SERVER (14 THỰC THỂ)}
+
+\section{Sơ đồ thực thể kết hợp (ERD)}
+Cơ sở dữ liệu \texttt{SportCourtMIS} được thiết kế chuẩn hóa 3NF gồm đúng \textbf{14 thực thể} liên kết chặt chẽ thông qua các khóa ngoại (\texttt{FOREIGN KEY}):
+
+\begin{figure}[H]
+  \centering
+  \begin{tikzpicture}[
+    ent/.style={rectangle, draw=PrimaryTeal, thick, fill=TealSoft!25, minimum width=2.55cm, minimum height=0.8cm, align=center, font=\scriptsize\bfseries},
+    rel/.style={-{Stealth[length=2mm]}, SlateDark}
+  ]
+    \node[ent] (vt) at (-5.5, 4.2) {1. VaiTro\\(PK: MaVaiTro)};
+    \node[ent] (nd) at (-1.8, 4.2) {2. NguoiDung\\(PK: MaNguoiDung)};
+    \node[ent] (cs) at (2.2, 4.2) {3. CumSan\\(PK: MaCum)};
+    \node[ent] (kgg) at (5.8, 4.2) {6. KhungGioGia\\(PK: MaKhungGio)};
+
+    \node[ent] (kh) at (-5.5, 1.8) {5. KhachHang\\(PK: MaKhachHang)};
+    \node[ent] (san) at (2.2, 1.8) {4. SanTheThao\\(PK: MaSan)};
+    \node[ent] (dc) at (5.8, 1.8) {8. DungCu\\(PK: MaDungCu)};
+
+    \node[ent] (ds) at (-1.8, -0.4) {7. DatSan\\(PK: MaDatSan)};
+    \node[ent] (tdc) at (2.2, -0.4) {9. ThueDungCu\\(PK: MaThue)};
+    \node[ent] (bt) at (5.8, -0.4) {13. BaoTriSan\\(PK: MaBaoTri)};
+
+    \node[ent] (hd) at (-1.8, -2.8) {10. HoaDon\\(PK: MaHoaDon)};
+    \node[ent] (ct) at (2.2, -2.8) {11. ChiTietHoaDon\\(PK: MaChiTiet)};
+    \node[ent] (tt) at (-5.5, -2.8) {12. ThanhToan\\(PK: MaThanhToan)};
+    \node[ent] (tb) at (5.8, -2.8) {14. ThongBao\\(PK: MaThongBao)};
+
+    \draw[rel] (vt) -- (nd);
+    \draw[rel] (nd) -- (cs);
+    \draw[rel] (nd) -- (kh);
+    \draw[rel] (nd) -- (ds);
+    \draw[rel] (cs) -- (kgg);
+    \draw[rel] (cs) -- (san);
+    \draw[rel] (cs) -- (dc);
+    \draw[rel] (kh) -- (ds);
+    \draw[rel] (san) -- (ds);
+    \draw[rel] (ds) -- (tdc);
+    \draw[rel] (dc) -- (tdc);
+    \draw[rel] (san) -- (bt);
+    \draw[rel] (dc) -- (bt);
+    \draw[rel] (ds) -- (hd);
+    \draw[rel] (hd) -- (ct);
+    \draw[rel] (tdc) -- (ct);
+    \draw[rel] (hd) -- (tt);
+    \draw[rel] (cs) |- (tb);
+    \draw[rel] (nd) -- (tb);
+  \end{tikzpicture}
+  \caption{Sơ đồ ERD 14 thực thể của cơ sở dữ liệu \texttt{SportCourtMIS}}
+\end{figure}
+
+\section{Từ điển dữ liệu chi tiết 14 thực thể}
+
+\subsection{Bảng 1: \texttt{VaiTro} và Bảng 2: \texttt{NguoiDung}}
+Bảng \texttt{VaiTro} lưu trữ 3 nhóm quyền chuẩn (\texttt{Admin}, \texttt{QuanLy}, \texttt{KhachHang}). Bảng \texttt{NguoiDung} lưu thông tin đăng nhập, mật khẩu băm BCrypt (\texttt{MatKhauHash}), họ tên, email, số điện thoại và trạng thái khóa/mở tài khoản.
+
+\begin{longtable}{|p{3.0cm}|p{2.6cm}|p{2.2cm}|p{6.4cm}|}
+  \caption{Cấu trúc bảng \texttt{VaiTro} và \texttt{NguoiDung}} \\
+  \hline
+  \textbf{Tên cột} & \textbf{Kiểu dữ liệu} & \textbf{Ràng buộc} & \textbf{Mô tả nghiệp vụ} \\
+  \hline
+  \endfirsthead
+  \hline
+  \textbf{Tên cột} & \textbf{Kiểu dữ liệu} & \textbf{Ràng buộc} & \textbf{Mô tả nghiệp vụ} \\
+  \hline
+  \endhead
+  \multicolumn{4}{|l|}{\textit{\textbf{Bảng 1: VaiTro}}} \\ \hline
+  MaVaiTro & INT IDENTITY & PK & Mã vai trò tự tăng \\ \hline
+  TenVaiTro & VARCHAR(20) & UNIQUE, CHECK & \texttt{Admin}, \texttt{QuanLy}, \texttt{KhachHang} \\ \hline
+  MoTa & NVARCHAR(255) & NULL & Mô tả phạm vi quyền hạn \\ \hline
+  TrangThai & BIT & DEFAULT 1 & 1: Hoạt động, 0: Ngưng \\ \hline
+  \multicolumn{4}{|l|}{\textit{\textbf{Bảng 2: NguoiDung}}} \\ \hline
+  MaNguoiDung & INT IDENTITY & PK & Mã người dùng hệ thống \\ \hline
+  MaVaiTro & INT & FK $\rightarrow$ VaiTro & Vai trò của tài khoản \\ \hline
+  TenDangNhap & VARCHAR(50) & UNIQUE, NOT NULL & Tên đăng nhập duy nhất \\ \hline
+  MatKhauHash & VARCHAR(100) & NOT NULL & Chuỗi băm mật khẩu BCrypt \\ \hline
+  HoTen & NVARCHAR(100) & NOT NULL & Họ và tên hiển thị \\ \hline
+  Email & VARCHAR(254) & NULL & Email liên hệ \\ \hline
+  SoDienThoai & VARCHAR(15) & NULL & Số điện thoại \\ \hline
+  TrangThai & BIT & DEFAULT 1 & 1: Hoạt động, 0: Bị khóa \\
+  \hline
+\end{longtable}
+
+\subsection{Bảng 3: \texttt{CumSan}, Bảng 4: \texttt{SanTheThao} và Bảng 6: \texttt{KhungGioGia}}
+\begin{longtable}{|p{3.0cm}|p{2.6cm}|p{2.4cm}|p{6.2cm}|}
+  \caption{Cấu trúc bảng \texttt{CumSan}, \texttt{SanTheThao} và \texttt{KhungGioGia}} \\
+  \hline
+  \textbf{Tên cột} & \textbf{Kiểu dữ liệu} & \textbf{Ràng buộc} & \textbf{Mô tả nghiệp vụ} \\
+  \hline
+  \endfirsthead
+  \hline
+  \textbf{Tên cột} & \textbf{Kiểu dữ liệu} & \textbf{Ràng buộc} & \textbf{Mô tả nghiệp vụ} \\
+  \hline
+  \endhead
+  \multicolumn{4}{|l|}{\textit{\textbf{Bảng 3: CumSan}}} \\ \hline
+  MaCum & INT IDENTITY & PK & Mã cụm sân \\ \hline
+  TenCum & NVARCHAR(100) & UNIQUE & Tên cụm sân (duy nhất) \\ \hline
+  DiaChi & NVARCHAR(250) & NOT NULL & Địa chỉ cụm sân \\ \hline
+  MaQuanLy & INT & FK $\rightarrow$ NguoiDung & Quản lý phụ trách cụm \\ \hline
+  GioMoCua / DongCua & TIME(0) & CHECK & Giờ mở cửa nhỏ hơn giờ đóng cửa \\ \hline
+  \multicolumn{4}{|l|}{\textit{\textbf{Bảng 4: SanTheThao}}} \\ \hline
+  MaSan & INT IDENTITY & PK & Mã sân thể thao \\ \hline
+  MaCum & INT & FK $\rightarrow$ CumSan & Thuộc cụm sân nào \\ \hline
+  MaSoSan & VARCHAR(20) & UNIQUE (MaCum,MaSoSan) & Mã số sân (ví dụ \texttt{CL-01}, \texttt{PB-01}) \\ \hline
+  LoaiSan & VARCHAR(20) & CHECK & \texttt{CauLong} hoặc \texttt{Pickleball} \\ \hline
+  GiaCoBan & DECIMAL(12,0) & CHECK $\ge 0$ & Giá cơ bản/giờ (VND) \\ \hline
+  TrangThai & VARCHAR(20) & CHECK & \texttt{SanSang}, \texttt{BaoTri}, \texttt{Ngung} \\ \hline
+  \multicolumn{4}{|l|}{\textit{\textbf{Bảng 6: KhungGioGia}}} \\ \hline
+  MaKhungGio & INT IDENTITY & PK & Mã khung giờ bảng giá \\ \hline
+  MaCum & INT & FK $\rightarrow$ CumSan & Áp dụng theo cụm \\ \hline
+  LoaiSan & VARCHAR(20) & CHECK & \texttt{CauLong} / \texttt{Pickleball} \\ \hline
+  LoaiNgay & VARCHAR(20) & CHECK & \texttt{NgayThuong} / \texttt{CuoiTuan} \\ \hline
+  GioBatDau / KetThuc & TIME(0) & CHECK & Giờ bắt đầu $<$ giờ kết thúc \\ \hline
+  DonGiaGio & DECIMAL(12,0) & CHECK $> 0$ & Đơn giá áp dụng theo giờ \\
+  \hline
+\end{longtable}
+
+\subsection{Bảng 5: \texttt{KhachHang} và Bảng 7: \texttt{DatSan}}
+\begin{longtable}{|p{3.0cm}|p{2.6cm}|p{2.6cm}|p{6.0cm}|}
+  \caption{Cấu trúc bảng \texttt{KhachHang} và \texttt{DatSan}} \\
+  \hline
+  \textbf{Tên cột} & \textbf{Kiểu dữ liệu} & \textbf{Ràng buộc} & \textbf{Mô tả nghiệp vụ} \\
+  \hline
+  \endfirsthead
+  \hline
+  \textbf{Tên cột} & \textbf{Kiểu dữ liệu} & \textbf{Ràng buộc} & \textbf{Mô tả nghiệp vụ} \\
+  \hline
+  \endhead
+  \multicolumn{4}{|l|}{\textit{\textbf{Bảng 5: KhachHang}}} \\ \hline
+  MaKhachHang & INT IDENTITY & PK & Mã khách hàng \\ \hline
+  MaNguoiDung & INT & FK, UNIQUE FILTERED & Liên kết tài khoản (nếu có) \\ \hline
+  HoTen & NVARCHAR(100) & NOT NULL & Họ và tên khách hàng \\ \hline
+  SoDienThoai & VARCHAR(15) & UNIQUE & SĐT liên hệ duy nhất \\ \hline
+  CCCD & VARCHAR(20) & UNIQUE FILTERED & Căn cước công dân (nếu có) \\ \hline
+  HangThanhVien & VARCHAR(20) & CHECK & \texttt{Thuong}, \texttt{ThanThiet}, \texttt{VIP} \\ \hline
+  \multicolumn{4}{|l|}{\textit{\textbf{Bảng 7: DatSan}}} \\ \hline
+  MaDatSan & INT IDENTITY & PK & Mã lượt đặt sân \\ \hline
+  MaSan & INT & FK $\rightarrow$ SanTheThao & Sân được đặt \\ \hline
+  MaKhachHang & INT & FK $\rightarrow$ KhachHang & Khách đặt sân \\ \hline
+  MaNguoiTao & INT & FK $\rightarrow$ NguoiDung & Nhân viên hoặc khách tạo \\ \hline
+  MaPhieuDat & VARCHAR(30) & UNIQUE & Mã phiếu (VD: \texttt{DS-202612-001}) \\ \hline
+  NgayDat & DATE & NOT NULL & Ngày sử dụng sân \\ \hline
+  GioBatDau / KetThuc & TIME(0) & CHECK & Khung giờ sử dụng \\ \hline
+  TienSan / TienCoc & DECIMAL(12,0) & CHECK $\ge 0$ & Tiền sân dự kiến và tiền cọc \\ \hline
+  TrangThai & VARCHAR(20) & CHECK & \texttt{ChoXacNhan}, \texttt{DaXacNhan}, \texttt{DangChoi}, \texttt{HoanThanh}, \texttt{Huy} \\
+  \hline
+\end{longtable}
+
+\subsection{Bảng 8--14: Kho dụng cụ, Hóa đơn, Thanh toán, Bảo trì \& Thông báo}
+\begin{longtable}{|p{3.0cm}|p{2.6cm}|p{2.6cm}|p{6.0cm}|}
+  \caption{Cấu trúc các bảng nghiệp vụ còn lại (Bảng 8--14)} \\
+  \hline
+  \textbf{Tên bảng / Cột chính} & \textbf{Kiểu dữ liệu} & \textbf{Ràng buộc} & \textbf{Mô tả nghiệp vụ} \\
+  \hline
+  \endfirsthead
+  \hline
+  \textbf{Tên bảng / Cột chính} & \textbf{Kiểu dữ liệu} & \textbf{Ràng buộc} & \textbf{Mô tả nghiệp vụ} \\
+  \hline
+  \endhead
+  \textbf{8. DungCu} & INT, NVARCHAR, DECIMAL & CHECK \texttt{KhaDung <= Tong} & Quản lý tồn kho tổng, khả dụng, giá thuê, giá bồi thường \\ \hline
+  \textbf{9. ThueDungCu} & INT, DECIMAL, DATETIME2 & FK \texttt{DatSan}, \texttt{DungCu} & Ghi nhận thuê theo phiếu đặt; trạng thái \texttt{DangThue}, \texttt{DaTra}, \texttt{HuHong}, \texttt{Huy} \\ \hline
+  \textbf{10. HoaDon} & INT, DATETIME2, DECIMAL & FK \texttt{DatSan} (1-1), \texttt{NguoiDung} & Hóa đơn tổng hợp; trạng thái \texttt{ChuaPhatHanh}, \texttt{DaPhatHanh}, \texttt{Huy} \\ \hline
+  \textbf{11. ChiTietHoaDon} & INT, VARCHAR, DECIMAL & \texttt{ThanhTien} PERSISTED & Khoản thu \texttt{TienSan}, \texttt{ThueDungCu}, \texttt{BoiThuongHuHong}, \texttt{PhuPhi} \\ \hline
+  \textbf{12. ThanhToan} & INT, VARCHAR, DECIMAL & UNIQUE \texttt{MaBienLai} & Lịch sử thanh toán nhiều đợt (\texttt{TienMat}, \texttt{ChuyenKhoan}, \texttt{ViDienTu}, \texttt{The}) \\ \hline
+  \textbf{13. BaoTriSan} & INT, NVARCHAR, TINYINT & CHECK ít nhất 1 FK & Bảo trì sân hoặc dụng cụ; ưu tiên 1--3; trạng thái \texttt{Moi}, \texttt{DangXuLy}, \texttt{HoanTat} \\ \hline
+  \textbf{14. ThongBao} & INT, NVARCHAR, DATE & FK \texttt{NguoiDung}, \texttt{CumSan}, \texttt{KhachHang} & Thông báo phát hành cho \texttt{TatCa}, \texttt{CumSan}, \texttt{KhachHang} \\
+  \hline
+\end{longtable}
+
+\section{Toàn văn mã nguồn tạo cấu trúc bảng (\texttt{Schema.sql}) và kiểm chứng (\texttt{VerifyData.sql})}
+Dưới đây là toàn văn mã nguồn T-SQL khởi tạo 14 thực thể, ràng buộc toàn vẹn và các chỉ mục hiệu năng trong tệp \texttt{MIS\_SanTheThao/database/Schema.sql}:
+
+\noindent\textbf{Mã nguồn \texttt{Schema.sql}:}
+\VerbatimInput{.wrapped/Schema.sql}
+
+\noindent\textbf{Mã nguồn \texttt{VerifyData.sql}:}
+\VerbatimInput{.wrapped/VerifyData.sql}

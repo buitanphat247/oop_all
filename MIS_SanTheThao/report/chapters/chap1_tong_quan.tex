@@ -1,0 +1,70 @@
+\chapter{TỔNG QUAN ĐỀ TÀI VÀ KHẢO SÁT NGHIỆP VỤ}
+
+\section{Đặt vấn đề và bối cảnh thực tế}
+Trong những năm gần đây, phong trào tập luyện thể thao phong trào tại các đô thị lớn như Thành phố Hồ Chí Minh phát triển mạnh mẽ, đặc biệt ở hai bộ môn \textbf{Cầu lông} và \textbf{Pickleball}. Nhiều đơn vị kinh doanh sở hữu đồng thời từ vài đến hàng chục cụm sân phân bố ở nhiều quận, huyện khác nhau, đi kèm dịch vụ cho thuê vợt, bóng, giày thi đấu và bán kèm phụ kiện. Tuy nhiên, phần lớn các cơ sở vẫn đang quản lý bằng sổ sách giấy hoặc bảng tính rời rạc, dẫn đến nhiều bất cập nghiêm trọng trong vận hành:
+\begin{itemize}
+  \item \textbf{Trùng lịch đặt sân:} Nhân viên lễ tân tiếp nhận đặt sân qua điện thoại hoặc tin nhắn nhưng không đối chiếu kịp thời theo khung giờ, dẫn tới tình trạng hai khách hàng đặt trùng cùng một sân trong cùng khoảng thời gian.
+  \item \textbf{Sai sót tính giá theo khung giờ:} Giá thuê sân thay đổi theo loại sân (Cầu lông, Pickleball), theo khung giờ (giờ thường, giờ vàng buổi tối) và theo loại ngày (ngày thường, cuối tuần). Việc tính nhẩm thủ công dễ gây thất thoát hoặc khiếu nại từ khách hàng.
+  \item \textbf{Thất thoát kho dụng cụ cho thuê:} Không kiểm soát được số lượng khả dụng theo thời gian thực tại từng cụm sân, không gắn trách nhiệm bồi thường khi khách làm hư hỏng hoặc mất dụng cụ.
+  \item \textbf{Công nợ và thanh toán nhiều đợt thiếu minh bạch:} Khách hàng thường đặt cọc trước một phần khi giữ sân, sau đó thanh toán phần còn lại kèm tiền thuê dụng cụ và phí bồi thường (nếu có) bằng nhiều phương thức khác nhau (tiền mặt, chuyển khoản, ví điện tử, thẻ).
+  \item \textbf{Thiếu báo cáo tổng hợp MIS cho ban quản trị:} Chủ đầu tư và quản lý cụm sân không nắm được tỷ lệ sử dụng sân, doanh thu thực thu theo tháng, công nợ quá hạn hay chi phí bảo trì từng cụm sân.
+\end{itemize}
+
+Từ thực tiễn đó, nhóm sinh viên đã nghiên cứu và xây dựng hệ thống \textbf{MIS Quản lý Cụm Sân Thể thao (Cầu lông / Pickleball) \& Cho thuê Dụng cụ} theo hướng chuẩn hóa nghiệp vụ doanh nghiệp, sử dụng chung một cơ sở dữ liệu SQL Server tập trung và hỗ trợ đồng thời hai nền tảng Desktop phổ biến là \textbf{Java Swing} và \textbf{C\# WinForms}.
+
+\section{Mục tiêu và phạm vi của hệ thống}
+Hệ thống hướng tới các mục tiêu cốt lõi sau:
+\begin{enumerate}
+  \item Chuẩn hóa hoàn toàn mô hình dữ liệu gồm \textbf{14 thực thể} trên Microsoft SQL Server 2022 với đầy đủ khóa chính, khóa ngoại, ràng buộc miền giá trị (\texttt{CHECK}), ràng buộc duy nhất (\texttt{UNIQUE}) và chỉ mục tối ưu truy vấn (\texttt{INDEX}).
+  \item Xây dựng bộ dữ liệu mẫu quy mô lớn (\textbf{4.078 bản ghi}) nhất quán về nghiệp vụ, trải dài 12 tháng, phục vụ trình diễn và kiểm thử đầy đủ \textbf{30 truy vấn MIS (Q01--Q30)}.
+  \item Phát triển \textbf{Spring Boot REST API} (48 endpoint) đóng vai trò tầng nghiệp vụ trung tâm, bảo mật bằng JWT và kiểm soát phạm vi dữ liệu theo vai trò (\texttt{Admin}, \texttt{QuanLy}, \texttt{KhachHang}).
+  \item Xây dựng hai ứng dụng Desktop độc lập với trải nghiệm tương đương nhau: \textbf{Java Swing (FlatLaf + JFreeChart)} và \textbf{C\# WinForms (.NET 8 + GDI+)}, đều hỗ trợ cơ chế \textbf{tự động nhận diện API Mode / Demo Mode} để vừa chạy trên SQL Server thật vừa có thể trình diễn offline.
+\end{enumerate}
+
+\section{Phân công nhiệm vụ thành viên}
+Dựa trên tài liệu thiết kế gốc \texttt{Design\_SanTheThao\_MIS\_Khang\_Thanh.md}, hai thành viên phân chia khối lượng công việc rõ ràng và phối hợp tích hợp chung:
+
+\begin{table}[H]
+  \centering
+  \caption{Bảng phân công nhiệm vụ giữa hai thành viên}
+  \begin{tabular}{|p{3.8cm}|p{2.2cm}|p{8.2cm}|}
+    \hline
+    \textbf{Thành viên} & \textbf{MSSV} & \textbf{Phạm vi phụ trách chính} \\
+    \hline
+    Đặng Đoàn Minh Khang & \texttt{25110227} & Thiết kế kiến trúc tổng thể, phân quyền \texttt{VaiTro}/\texttt{NguoiDung}, quản lý \texttt{CumSan}, \texttt{SanTheThao}, \texttt{KhachHang}, \texttt{KhungGioGia}, nghiệp vụ \texttt{DatSan} chống trùng giờ, nhóm truy vấn \textbf{Q01--Q15}, phát triển Java Swing \& Spring Boot Security. \\
+    \hline
+    Ngô Đức Thành & \texttt{25110335} & Thiết kế kho \texttt{DungCu}, quy trình \texttt{ThueDungCu} (thuê/trả/hư hỏng bồi thường), \texttt{HoaDon}, \texttt{ChiTietHoaDon}, \texttt{ThanhToan} nhiều đợt, \texttt{BaoTriSan}, \texttt{ThongBao}, nhóm truy vấn \textbf{Q16--Q30}, phát triển C\# WinForms \& Docker SQL Server. \\
+    \hline
+  \end{tabular}
+\end{table}
+
+\section{Yêu cầu chức năng và phi chức năng}
+\subsection{Yêu cầu chức năng theo vai trò}
+\begin{table}[H]
+  \centering
+  \caption{Ma trận phân quyền chức năng theo 3 vai trò}
+  \begin{tabular}{|p{5.5cm}|c|c|c|}
+    \hline
+    \textbf{Nhóm chức năng} & \textbf{Admin} & \textbf{QuanLy} & \textbf{KhachHang} \\
+    \hline
+    Đăng nhập, đăng xuất, đổi mật khẩu & \checkmark & \checkmark & \checkmark \\ \hline
+    Dashboard KPI \& 4 biểu đồ trực quan & Toàn hệ thống & Cụm phụ trách & Cá nhân \\ \hline
+    Quản lý Cụm sân, Sân, Khung giờ giá & CRUD đầy đủ & Xem / Sửa cụm mình & Chỉ xem sân trống \\ \hline
+    Quản lý Khách hàng & CRUD đầy đủ & CRUD đầy đủ & Xem hồ sơ mình \\ \hline
+    Tìm sân trống \& Tạo phiếu đặt sân & Tất cả cụm & Cụm phụ trách & Đặt cho bản thân \\ \hline
+    Xác nhận, Check-in, Hoàn thành đặt sân & \checkmark & \checkmark & $\times$ \\ \hline
+    Hủy phiếu đặt sân & \checkmark & \checkmark & Phiếu của mình \\ \hline
+    Quản lý kho dụng cụ, Cho thuê, Trả/Hư hỏng & \checkmark & \checkmark & Xem \& thuê kèm \\ \hline
+    Lập hóa đơn \& Ghi nhận thanh toán & \checkmark & \checkmark & Xem hóa đơn mình \\ \hline
+    Quản lý bảo trì sân \& Đăng thông báo & \checkmark & \checkmark & Xem thông báo \\ \hline
+    Quản lý tài khoản, Vai trò \& Báo cáo Q01--Q30 & \checkmark & Xem báo cáo & $\times$ \\
+    \hline
+  \end{tabular}
+\end{table}
+
+\subsection{Yêu cầu phi chức năng}
+\begin{itemize}
+  \item \textbf{Hiệu năng giao diện:} Dữ liệu Demo Mode (4.078 bản ghi) được nạp sẵn vào RAM ngay khi ứng dụng khởi động; bảng dữ liệu phân trang 100 dòng/trang; biểu đồ render mượt ở tốc độ 60 khung hình/giây; mọi lời gọi API đều chạy bất đồng bộ (\texttt{SwingWorker} trên Java và \texttt{async/await} trên C\#) để không treo luồng giao diện.
+  \item \textbf{An toàn và toàn vẹn dữ liệu:} Mật khẩu người dùng lưu dưới dạng băm BCrypt trong SQL Server; kiểm tra xung đột lịch đặt sân và tồn kho dụng cụ trong Transaction; không cho phép xóa cứng bản ghi đã phát sinh giao dịch tài chính.
+  \item \textbf{Khả năng thích ứng giao diện:} Hỗ trợ Light Mode sạch sẽ, nút thu gọn/mở rộng thanh điều hướng (Menu 3 gạch), bố cục tự xuống dòng (\texttt{WrapLayout} / \texttt{FlowLayoutPanel}) tránh chen chúc khi thu nhỏ cửa sổ.
+\end{itemize}

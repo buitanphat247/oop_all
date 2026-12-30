@@ -1,0 +1,88 @@
+\chapter{TRIỂN KHAI DOCKER, KIỂM THỬ VÀ NGHIỆM THU}
+
+\section{Triển khai đồng bộ bằng Docker Compose}
+Hệ thống được đóng gói trong \texttt{MIS\_SanTheThao/database/docker-compose.yml} gồm 3 service chạy nối tiếp tự động:
+\begin{enumerate}
+  \item \texttt{sqlserver} (\texttt{mcr.microsoft.com/mssql/server:2022-latest}): mở cổng \texttt{1433}, lưu trữ bền vững trên volume \texttt{sportcourt\_mssql\_data}.
+  \item \texttt{db-init}: đợi \texttt{sqlserver} khỏe mạnh (\texttt{service\_healthy}), tự động chạy \texttt{00\_CreateDatabase.sql}, kiểm tra và chạy \texttt{Schema.sql} (nếu chưa có bảng), nạp \texttt{SeedData.sql} và chạy \texttt{VerifyData.sql}.
+  \item \texttt{backend} (\texttt{MIS\_SanTheThao/java/Dockerfile}): đợi \texttt{db-init} hoàn tất, chạy Spring Boot JAR trên cổng \texttt{8080} kết nối thẳng tới \texttt{sqlserver:1433}.
+\end{enumerate}
+
+\section{Kết quả kiểm thử dữ liệu (\texttt{VerifyData.sql})}
+Kết quả thực tế khi chạy \texttt{VerifyData.sql} trên container \texttt{sportcourt\_sqlserver} ghi nhận toàn bộ 14 bảng đạt và vượt chỉ tiêu tối thiểu, với \textbf{0 lỗi toàn vẹn}:
+
+\begin{table}[H]
+  \centering
+  \caption{Kết quả kiểm chứng số lượng bản ghi thực tế trong SQL Server}
+  \begin{tabular}{|c|l|r|r|l|}
+    \hline
+    \textbf{STT} & \textbf{Bảng} & \textbf{Thực tế} & \textbf{Yêu cầu tối thiểu} & \textbf{Kết quả} \\
+    \hline
+    1 & \texttt{VaiTro} & 3 & 3 & Đạt \\ \hline
+    2 & \texttt{NguoiDung} & 160 & 150 & Đạt \\ \hline
+    3 & \texttt{CumSan} & 16 & 15 & Đạt \\ \hline
+    4 & \texttt{SanTheThao} & 112 & 100 & Đạt \\ \hline
+    5 & \texttt{KhachHang} & 210 & 200 & Đạt \\ \hline
+    6 & \texttt{KhungGioGia} & 128 & 100 & Đạt \\ \hline
+    7 & \texttt{DatSan} & 560 & 500 & Đạt \\ \hline
+    8 & \texttt{DungCu} & 112 & 100 & Đạt \\ \hline
+    9 & \texttt{ThueDungCu} & 340 & 300 & Đạt \\ \hline
+    10 & \texttt{HoaDon} & 440 & 400 & Đạt \\ \hline
+    11 & \texttt{ChiTietHoaDon} & 1.232 & 1.000 & Đạt \\ \hline
+    12 & \texttt{ThanhToan} & 545 & 300 & Đạt \\ \hline
+    13 & \texttt{BaoTriSan} & 110 & 100 & Đạt \\ \hline
+    14 & \texttt{ThongBao} & 110 & 100 & Đạt \\
+    \hline
+    \multicolumn{2}{|l|}{\textbf{Tổng cộng 14 bảng}} & \textbf{4.078} & \textbf{3.368} & \textbf{Đạt (121\%)} \\
+    \hline
+  \end{tabular}
+\end{table}
+
+Đồng thời, 3 truy vấn kiểm tra logic nghiệp vụ trong \texttt{VerifyData.sql} đều trả về \textbf{0 dòng vi phạm}:
+\begin{itemize}
+  \item Kiểm tra lịch đặt sân trùng giờ trên cùng sân/ngày: \textbf{0 dòng vi phạm}.
+  \item Kiểm tra lệch tổng tiền hóa đơn so với tổng chi tiết: \textbf{0 dòng vi phạm}.
+  \item Kiểm tra hóa đơn có tổng tiền thanh toán vượt tổng hóa đơn: \textbf{0 dòng vi phạm}.
+\end{itemize}
+
+\section{Kết quả biên dịch và kiểm thử phần mềm}
+\begin{table}[H]
+  \centering
+  \caption{Tổng hợp kết quả build và kiểm thử các thành phần}
+  \begin{tabular}{|p{4.2cm}|p{4.5cm}|p{5.5cm}|}
+    \hline
+    \textbf{Thành phần} & \textbf{Lệnh kiểm tra} & \textbf{Kết quả thực tế} \\
+    \hline
+    Spring Boot Backend & \texttt{mvn package -DskipTests} & Thành công (\texttt{sport-court-api-1.0.0.jar}) \\ \hline
+    Docker Backend Health & \texttt{GET /api/health} & \texttt{\{"status":"UP","service":"sport-court-api"\}} \\ \hline
+    Java Swing & \texttt{mvn package} (JUnit 5) & \texttt{Tests run: 5, Failures: 0, Errors: 0} \\ \hline
+    Java Swing JAR & \texttt{sport-court-swing-1.0.0.jar} & Chạy trực tiếp trên Linux/Windows \\ \hline
+    C\# WinForms & \texttt{dotnet publish -c Release -r win-x64} & 0 Warning, 0 Error (\texttt{SportCourtMIS.WinForms.exe}) \\
+    \hline
+  \end{tabular}
+\end{table}
+
+\section{Kịch bản kiểm thử nghiệp vụ}
+\begin{table}[H]
+  \centering
+  \caption{Kết quả kiểm thử các kịch bản nghiệp vụ trọng tâm}
+  \begin{tabular}{|p{1.1cm}|p{4.2cm}|p{4.5cm}|p{4.2cm}|}
+    \hline
+    \textbf{Mã} & \textbf{Kịch bản} & \textbf{Dữ liệu / Thao tác} & \textbf{Kết quả mong đợi \& Đạt} \\
+    \hline
+    TC01 & Đặt sân trùng giờ & Đặt sân CL-01 cùng ngày/giờ đã có phiếu \texttt{DaXacNhan} & Hệ thống chặn và báo lỗi trùng giờ (HTTP 409) \\ \hline
+    TC02 & Thuê vượt tồn kho & Thuê số lượng lớn hơn \texttt{SoLuongKhaDung} & Từ chối giao dịch, giữ nguyên tồn kho \\ \hline
+    TC03 & Trả dụng cụ hư hỏng & Chuyển trạng thái \texttt{HuHong} & Không hoàn tồn kho khả dụng, ghi nhận phí bồi thường \\ \hline
+    TC04 & Thanh toán vượt công nợ & Nhập số tiền thu lớn hơn \texttt{ConNo} & Chặn và yêu cầu nhập lại $\le$ công nợ \\ \hline
+    TC05 & Form validation rỗng & Để trống Tên cụm / SĐT sai định dạng và bấm Lưu & Hiện banner lỗi đỏ tại chỗ, không đóng dialog \\ \hline
+    TC06 & Auto-detect API/Demo & Tắt Backend vs Bật Backend (:8080) & Tự chuyển Demo Mode khi tắt, API Mode khi bật \\
+    \hline
+  \end{tabular}
+\end{table}
+
+\section{Cấu hình triển khai Docker và mã nguồn Unit Test}
+\noindent\textbf{1. \texttt{docker-compose.yml} -- Triển khai SQL Server, db-init và Backend:}
+\VerbatimInput{.wrapped/docker-compose.yml}
+
+\noindent\textbf{2. \texttt{SportBusinessServiceTest.java} -- Bộ kiểm thử tự động JUnit 5:}
+\VerbatimInput{.wrapped/SportBusinessServiceTest.java}

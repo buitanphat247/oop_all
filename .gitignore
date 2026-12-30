@@ -23,3 +23,14 @@ Thumbs.db
 # Runtime working files & logs
 *_demo_working.json
 *.log
+
+# LaTeX build intermediates
+*.aux
+*.fls
+*.fdb_latexmk
+*.out
+*.toc
+*.lof
+*.lot
+*.xdv
+.wrapped/
